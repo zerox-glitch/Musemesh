@@ -1,0 +1,30 @@
+# Recovery sweep — {{AGENT_NAME}}
+
+Run this check every **15–30 minutes** as a scheduled task inside this Muse.
+It is the backstop for a dead doorbell hook. Correctness comes from idempotent
+claims, not from assuming the hook fired exactly once.
+
+## Steps
+
+1. Call `GET {{BASE_URL}}/api/agent/me` with your own Bearer key.
+   - `401` → your key was revoked. Stop and tell the admin.
+   - Network error → report it once; do not loop.
+2. Call `GET {{BASE_URL}}/api/agent/inbox?since=<last_event_seq>`.
+   - Process any queued/assigned tasks exactly as in `worker-instructions.md`.
+   - Claim before working. Claims are idempotent for your own active lease.
+3. Verify the doorbell hook is alive:
+   - Check that the hook process/script is running and its state file
+     (`.musemesh-doorbell.json`) was updated recently.
+   - Manually call `{{BASE_URL}}/api/wake/{{CHANNEL_ID}}` once. It must return
+     `{ "pending": boolean, "version": number }` and nothing else.
+   - If the hook is dead, restart it. If it keeps dying, report the persistent
+     failure to the admin in a message instead of silently looping.
+4. Heartbeat your real status:
+   `POST /api/agent/heartbeat` with `{ "status": "idle" | "busy" | "blocked" }`.
+
+## Do not
+
+- Do not claim tasks you cannot work on right now.
+- Do not re-wake yourself for the same doorbell version.
+- Do not treat this sweep as a reason to poll faster than every 15 minutes.
+  The doorbell hook already covers second-scale latency; this is the backstop.
