@@ -1,0 +1,115 @@
+#!/usr/bin/env node
+/**
+ * MuseMesh doorbell hook — {{AGENT_NAME}}
+ *
+ * Polls the PUBLIC, content-free wake endpoint and wakes this Muse only when
+ * a new event version is pending. No credentials are used or stored here.
+ *
+ * Config (env vars override the generated defaults):
+ *   MUSEMESH_BASE_URL       default: {{BASE_URL}}
+ *   MUSEMESH_CHANNEL_ID     default: {{CHANNEL_ID}}
+ *   MUSEMESH_INTERVAL_MS    default: 10000 (allowed 5000-15000)
+ *   MUSEMESH_STATE_FILE     default: .musemesh-doorbell.json (next to script)
+ *   MUSEMESH_WAKE_FILE      default: musemesh-wake.json (next to script)
+ *   MUSEMESH_WAKE_COMMAND   optional shell command run on wake, e.g.
+ *                           "notify-muse --reason doorbell"
+ *
+ * Behavior:
+ *   - Silent when pending=false.
+ *   - Coalesces: never wakes twice for the same version.
+ *   - Writes a small wake file and (optionally) runs MUSEMESH_WAKE_COMMAND.
+ *   - On network errors, backs off and keeps trying; never crashes the host.
+ */
+
+import { readFileSync, writeFileSync, existsSync } from "node:fs";
+import { dirname, join } from "node:path";
+import { fileURLToPath } from "node:url";
+import { exec } from "node:child_process";
+
+const BASE_URL = process.env.MUSEMESH_BASE_URL || "{{BASE_URL}}";
+const CHANNEL_ID = process.env.MUSEMESH_CHANNEL_ID || "{{CHANNEL_ID}}";
+const INTERVAL_MS = Math.min(
+  15000,
+  Math.max(5000, Number(process.env.MUSEMESH_INTERVAL_MS) || 10000),
+);
+const HERE = dirname(fileURLToPath(import.meta.url));
+const STATE_FILE =
+  process.env.MUSEMESH_STATE_FILE || join(HERE, ".musemesh-doorbell.json");
+const WAKE_FILE =
+  process.env.MUSEMESH_WAKE_FILE || join(HERE, "musemesh-wake.json");
+const WAKE_COMMAND = process.env.MUSEMESH_WAKE_COMMAND || "";
+
+function loadState() {
+  try {
+    if (existsSync(STATE_FILE)) {
+      return JSON.parse(readFileSync(STATE_FILE, "utf8"));
+    }
+  } catch {
+    // Corrupt state: start fresh rather than crash.
+  }
+  return { lastVersion: 0 };
+}
+
+function saveState(state) {
+  try {
+    writeFileSync(STATE_FILE, JSON.stringify(state), "utf8");
+  } catch {
+    // Non-fatal.
+  }
+}
+
+function wake(version) {
+  const payload = {
+    agent: "{{AGENT_NAME}}",
+    version,
+    woke_at: new Date().toISOString(),
+    instruction:
+      "Doorbell rang. Call GET /api/agent/inbox with your own API key, claim the highest-priority task, and follow worker-instructions.md.",
+  };
+  try {
+    writeFileSync(WAKE_FILE, JSON.stringify(payload, null, 2), "utf8");
+  } catch {
+    // Non-fatal.
+  }
+  console.log(`[doorbell] wake version=${version}`);
+  if (WAKE_COMMAND) {
+    exec(WAKE_COMMAND, { timeout: 30_000 }, (error) => {
+      if (error) console.error(`[doorbell] wake command failed: ${error.message}`);
+    });
+  }
+}
+
+async function poll(state) {
+  const url = `${BASE_URL.replace(/\/$/, "")}/api/wake/${CHANNEL_ID}`;
+  try {
+    const res = await fetch(url, {
+      headers: { accept: "application/json" },
+      signal: AbortSignal.timeout(10_000),
+    });
+    if (res.status === 404) {
+      console.error(
+        "[doorbell] wake channel not found. Ask the admin to check the channel ID or rotate it.",
+      );
+      return;
+    }
+    if (!res.ok) {
+      console.error(`[doorbell] wake endpoint returned ${res.status}`);
+      return;
+    }
+    const data = await res.json();
+    if (data.pending === true && Number(data.version) > (state.lastVersion || 0)) {
+      state.lastVersion = Number(data.version);
+      saveState(state);
+      wake(state.lastVersion);
+    }
+  } catch (error) {
+    console.error(`[doorbell] poll failed: ${error.message}`);
+  }
+}
+
+const state = loadState();
+console.log(
+  `[doorbell] {{AGENT_NAME}} watching ${BASE_URL} every ${INTERVAL_MS / 1000}s`,
+);
+poll(state);
+setInterval(() => poll(state), INTERVAL_MS);
