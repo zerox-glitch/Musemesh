@@ -31,5 +31,8 @@
     "tsx": "^4.23.15",
     "typescript": "^5"
   },
-  "description": "MuseMesh \u2014 private multi-Muse coordination layer (dashboard + agent API + doorbell)."
+  "description": "MuseMesh \u2014 private multi-Muse coordination layer (dashboard + agent API + doorbell).",
+  "engines": {
+    "node": ">=20.9.0"
+  }
 }

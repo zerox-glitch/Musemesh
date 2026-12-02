@@ -316,6 +316,27 @@ src/lib/services.ts  Task/message/memory/approval business rules + doorbell
 src/lib/openapi.ts   OpenAPI 3.1 spec
 ```
 
+## Vercel troubleshooting
+
+If the deployment URL returns 404 / "page never existed":
+
+1. **Check the deployed commit.** Vercel deploys `main` by default. The app
+   must be on `main` (PR #1 merged it). An old deployment of the empty initial
+   commit has no routes. Open the latest deployment, not an old preview URL.
+2. **Check project settings:** Root Directory `./`, Framework Preset
+   `Next.js`, Production Branch `main`, Node.js 20.x or 22.x. This repo also
+   pins `framework: nextjs` in `vercel.json` and Node 22 in `.nvmrc`.
+3. **Redeploy with cache cleared** after fixing settings.
+4. **Check runtime config:** open `/api/health`. It returns `ok: true` and
+   booleans showing which env vars are present (never their values).
+   `db_mode: "unconfigured"` means the Supabase env vars are missing.
+5. `/login` should return 200, `/` should redirect to `/login`, and
+   `/api/openapi.json` should return JSON. `/api/wake/unknown-channel`
+   should return a small JSON 404.
+
+The `npm warn ERESOLVE overriding peer dependency` lines from
+`eslint-config-next` are warnings; `npm ci` completes successfully.
+
 ## Known limits
 
 - Single admin. No multi-user roles.

@@ -1,5 +1,6 @@
 import { redirect } from "next/navigation";
 import { getAdminSession, isDevAuthMode } from "@/lib/auth/session";
+import { isSupabaseAuthConfigured } from "@/lib/supabase/server";
 import { LoginForm } from "./login-form";
 
 export const dynamic = "force-dynamic";
@@ -23,6 +24,12 @@ export default async function LoginPage() {
           </p>
         </div>
         <LoginForm />
+        {!isSupabaseAuthConfigured() && !isDevAuthMode() ? (
+          <p className="mt-4 rounded-md border border-red-900/50 bg-red-950/30 px-3 py-2 text-center text-xs text-red-300">
+            Server not configured. Set the Supabase environment variables in
+            Vercel and redeploy.
+          </p>
+        ) : null}
         {isDevAuthMode() ? (
           <p className="mt-4 rounded-md border border-amber-900/50 bg-amber-950/30 px-3 py-2 text-center text-xs text-amber-300">
             Local dev mode (no Supabase configured). Default:

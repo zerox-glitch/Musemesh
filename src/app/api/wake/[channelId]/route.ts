@@ -2,7 +2,7 @@
 // Returns only { pending, version }. Safe for unauthenticated hook scripts.
 
 import { ensureSeed, getDB } from "@/lib/db";
-import { clientIp, errorResponse } from "@/lib/auth/agent-auth";
+import { clientIp, errorResponse, handleApiError } from "@/lib/auth/agent-auth";
 import { rateLimit } from "@/lib/auth/rate-limit";
 
 export const dynamic = "force-dynamic";
@@ -21,25 +21,29 @@ export async function GET(
     });
   }
 
-  await ensureSeed();
-  const db = getDB();
-  const agent = await db.getAgentByWakeChannel(channelId);
-  if (!agent) {
-    return errorResponse(404, "unknown_channel", "Unknown wake channel.", {
-      "Cache-Control": "no-store",
-    });
-  }
+  try {
+    await ensureSeed();
+    const db = getDB();
+    const agent = await db.getAgentByWakeChannel(channelId);
+    if (!agent) {
+      return errorResponse(404, "unknown_channel", "Unknown wake channel.", {
+        "Cache-Control": "no-store",
+      });
+    }
 
-  return Response.json(
-    {
-      pending: agent.doorbell_pending,
-      version: agent.doorbell_version,
-    },
-    {
-      headers: {
-        "Cache-Control": "no-store, max-age=0",
-        "X-Content-Type-Options": "nosniff",
+    return Response.json(
+      {
+        pending: agent.doorbell_pending,
+        version: agent.doorbell_version,
       },
-    },
-  );
+      {
+        headers: {
+          "Cache-Control": "no-store, max-age=0",
+          "X-Content-Type-Options": "nosniff",
+        },
+      },
+    );
+  } catch (err) {
+    return handleApiError(err);
+  }
 }
