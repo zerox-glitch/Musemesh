@@ -5,7 +5,10 @@ import {
   setDevSessionCookie,
   verifyDevCredentials,
 } from "@/lib/auth/session";
-import { createSupabaseServerClient } from "@/lib/supabase/server";
+import {
+  createSupabaseServerClient,
+  isSupabaseAuthConfigured,
+} from "@/lib/supabase/server";
 
 export const dynamic = "force-dynamic";
 
@@ -29,6 +32,19 @@ export async function POST(req: Request) {
   }
   const email = typeof body.email === "string" ? body.email : "";
   const password = typeof body.password === "string" ? body.password : "";
+
+  if (!isDevAuthMode() && !isSupabaseAuthConfigured()) {
+    return Response.json(
+      {
+        error: {
+          code: "not_configured",
+          message:
+            "MuseMesh is not configured. Set the Supabase environment variables in Vercel and redeploy.",
+        },
+      },
+      { status: 503 },
+    );
+  }
 
   if (isDevAuthMode()) {
     if (!verifyDevCredentials(email, password)) {

@@ -89,6 +89,8 @@ export async function getAdminSession(): Promise<AdminSession | null> {
     }
   }
 
+  if (!isDevAuthMode()) return null;
+
   const store = await cookies();
   const email = verifyDevToken(store.get(DEV_SESSION_COOKIE)?.value);
   return email ? { email, mode: "dev" } : null;
@@ -117,5 +119,10 @@ export async function clearDevSessionCookie(): Promise<void> {
 }
 
 export function isDevAuthMode(): boolean {
-  return !isSupabaseAuthConfigured();
+  if (isSupabaseAuthConfigured()) return false;
+  // Never expose the default dev password on a production deployment.
+  return (
+    process.env.MUSEMESH_DB === "memory" ||
+    process.env.NODE_ENV !== "production"
+  );
 }

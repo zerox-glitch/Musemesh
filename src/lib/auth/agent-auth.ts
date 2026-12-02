@@ -36,6 +36,16 @@ export function handleApiError(err: unknown): Response {
   if (err instanceof ApiError) {
     return errorResponse(err.status, err.code, err.message);
   }
+  if (
+    err instanceof Error &&
+    err.message.startsWith("MuseMesh is not configured")
+  ) {
+    return errorResponse(
+      503,
+      "not_configured",
+      "MuseMesh is not configured. Set the Supabase environment variables and redeploy.",
+    );
+  }
   console.error("[musemesh] unexpected API error", err);
   return errorResponse(500, "internal_error", "Internal server error.");
 }
