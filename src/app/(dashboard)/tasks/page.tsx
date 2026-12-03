@@ -1,15 +1,12 @@
 import Link from "next/link";
-import { cancelTaskAction, createTaskAction, requeueTaskAction } from "../actions";
+import { cancelTaskAction, requeueTaskAction } from "../actions";
+import { TaskCreateForm } from "./task-create-form";
 import {
   Badge,
   Button,
   Card,
   EmptyState,
-  Field,
-  Input,
   PageHeader,
-  Select,
-  Textarea,
   formatTs,
   taskTone,
 } from "@/components/ui";
@@ -93,45 +90,13 @@ export default async function TasksPage({
         subtitle="Delegate, inspect, cancel, and requeue work across the mesh."
       />
 
-      <Card title="Create task">
-        <form action={createTaskAction} className="grid gap-3 sm:grid-cols-2">
-          <Field label="Title">
-            <Input name="title" required maxLength={300} placeholder="Research competitor pricing" />
-          </Field>
-          <Field label="Assign to">
-            <Select name="assigned_agent_id" defaultValue="open">
-              <option value="open">Open pool (any specialist)</option>
-              {agents.map((a) => (
-                <option key={a.id} value={a.id}>
-                  {a.name}
-                </option>
-              ))}
-            </Select>
-          </Field>
-          <div className="sm:col-span-2">
-            <Field label="Instructions (markdown)">
-              <Textarea
-                name="instructions"
-                required
-                rows={4}
-                placeholder="What should the Muse do? Include context and expected output."
-              />
-            </Field>
-          </div>
-          <Field label="Priority">
-            <Select name="priority" defaultValue="normal">
-              <option value="low">low</option>
-              <option value="normal">normal</option>
-              <option value="high">high</option>
-              <option value="urgent">urgent</option>
-            </Select>
-          </Field>
-          <div className="flex items-end">
-            <Button type="submit" variant="primary">
-              Create task
-            </Button>
-          </div>
-        </form>
+      <Card kicker="Dispatch" title="Create task">
+        <TaskCreateForm
+          agents={agents.map((agent) => ({
+            id: agent.id,
+            name: agent.name,
+          }))}
+        />
       </Card>
 
       <div className="flex flex-wrap gap-2 text-xs">
@@ -140,10 +105,8 @@ export default async function TasksPage({
           <Link
             key={s}
             href={filterQuery({ status: s, task: "" })}
-            className={`rounded-md border px-2 py-1 ${
-              (params.status ?? "all") === s
-                ? "border-emerald-700 bg-emerald-950 text-emerald-300"
-                : "border-zinc-800 text-zinc-400 hover:bg-zinc-900"
+            className={`filter-chip ${
+              (params.status ?? "all") === s ? "filter-chip-active" : ""
             }`}
           >
             {s}
@@ -156,10 +119,8 @@ export default async function TasksPage({
           <Link
             key={id}
             href={filterQuery({ agent: id, task: "" })}
-            className={`rounded-md border px-2 py-1 ${
-              (params.agent ?? "all") === id
-                ? "border-emerald-700 bg-emerald-950 text-emerald-300"
-                : "border-zinc-800 text-zinc-400 hover:bg-zinc-900"
+            className={`filter-chip ${
+              (params.agent ?? "all") === id ? "filter-chip-active" : ""
             }`}
           >
             {id === "all" ? "all" : id === "open" ? "open pool" : nameOf(id)}
@@ -168,19 +129,20 @@ export default async function TasksPage({
       </div>
 
       <div className="grid gap-5 lg:grid-cols-[1fr_420px]">
-        <Card title={`Tasks (${tasks.length})`}>
+        <Card kicker="Work queue" title={`Tasks (${tasks.length})`}>
           {tasks.length === 0 ? (
             <EmptyState
+              icon="tasks"
               title="No tasks match"
               hint="Create a task above, or change the filters."
             />
           ) : (
-            <ul className="divide-y divide-zinc-800/70">
+            <ul className="stagger space-y-2">
               {tasks.map((task) => (
-                <li key={task.id} className="py-2.5">
+                <li key={task.id} className={`task-row task-status-${task.status}`}>
                   <Link
                     href={filterQuery({ task: task.id })}
-                    className="block rounded-md px-2 py-1 hover:bg-zinc-900"
+                    className="block rounded-xl px-3 py-3"
                   >
                     <div className="flex items-start justify-between gap-2">
                       <span className="min-w-0 flex-1 truncate text-sm text-zinc-200">
@@ -203,7 +165,9 @@ export default async function TasksPage({
 
         {selected ? (
           <Card
+            kicker="Inspection"
             title="Task detail"
+            className="task-detail order-first lg:order-none"
             action={
               <Link
                 href={filterQuery({ task: "" })}
@@ -236,7 +200,7 @@ export default async function TasksPage({
                 <div className="mb-1 text-[11px] uppercase tracking-wider text-zinc-500">
                   Instructions
                 </div>
-                <p className="whitespace-pre-wrap break-words rounded-md border border-zinc-800 bg-zinc-950 p-3 font-mono text-xs text-zinc-300">
+                <p className="inset-panel whitespace-pre-wrap break-words p-3 font-mono text-xs leading-5 text-zinc-300">
                   {selected.instructions}
                 </p>
               </div>
@@ -245,7 +209,7 @@ export default async function TasksPage({
                   <div className="mb-1 text-[11px] uppercase tracking-wider text-zinc-500">
                     Result
                   </div>
-                  <p className="whitespace-pre-wrap rounded-md border border-emerald-900/50 bg-emerald-950/20 p-3 text-xs text-emerald-200">
+                  <p className="result-panel whitespace-pre-wrap p-3 text-xs leading-5">
                     {selected.result_summary}
                   </p>
                 </div>
@@ -269,10 +233,7 @@ export default async function TasksPage({
                 ) : (
                   <ul className="space-y-2">
                     {taskMessages.map((m) => (
-                      <li
-                        key={m.id}
-                        className="rounded-md border border-zinc-800 bg-zinc-950 p-2"
-                      >
+                      <li key={m.id} className="inset-panel p-3">
                         <div className="text-[11px] text-zinc-500">
                           {nameOf(m.from_agent_id) ?? "dashboard"} → {nameOf(m.to_agent_id) ?? "broadcast"}
                         </div>

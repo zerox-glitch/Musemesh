@@ -1,13 +1,6 @@
-import { decideApprovalAction } from "../actions";
-import {
-  Badge,
-  Button,
-  Card,
-  EmptyState,
-  PageHeader,
-  formatTs,
-} from "@/components/ui";
+import { Badge, Card, EmptyState, PageHeader, formatTs } from "@/components/ui";
 import { ensureSeed, getDB } from "@/lib/db";
+import { ApprovalActions } from "./approval-actions";
 
 export const dynamic = "force-dynamic";
 
@@ -19,7 +12,7 @@ export default async function ApprovalsPage() {
     db.listApprovals({ status: "pending", limit: 100 }),
     db.listApprovals({ limit: 100 }),
   ]);
-  const decidedOnly = decided.filter((a) => a.status !== "pending");
+  const decidedOnly = decided.filter((approval) => approval.status !== "pending");
   const nameOf = (id: string | null) =>
     id ? (agents.find((a) => a.id === id)?.name ?? "Unknown") : "dashboard";
 
@@ -30,74 +23,55 @@ export default async function ApprovalsPage() {
         subtitle="Consequential actions wait here. Decisions are recorded in MuseMesh only — in-account approval cards still apply."
       />
 
-      <Card title={`Pending (${pending.length})`}>
+      <Card kicker="Decision queue" title={`Pending (${pending.length})`}>
         {pending.length === 0 ? (
           <EmptyState
+            icon="approvals"
             title="Nothing awaiting approval"
             hint="Agents request approval before spending, posting publicly, deleting, or connecting accounts."
           />
         ) : (
-          <ul className="space-y-3">
+          <ul className="stagger space-y-3">
             {pending.map((approval) => (
-              <li
-                key={approval.id}
-                className="rounded-md border border-amber-900/50 bg-amber-950/20 p-3"
-              >
-                <div className="flex flex-wrap items-center gap-2 text-[11px] text-zinc-500">
-                  <Badge tone="amber">pending</Badge>
-                  <span>{nameOf(approval.requested_by_agent_id)}</span>
-                  <span>{formatTs(approval.created_at)}</span>
+              <li key={approval.id} className="approval-pending p-4">
+                <div className="flex flex-wrap items-center gap-2">
+                  <Badge tone="amber" dot>
+                    pending
+                  </Badge>
+                  <span className="text-xs text-zinc-300">
+                    {nameOf(approval.requested_by_agent_id)}
+                  </span>
+                  <span className="ml-auto font-mono text-[9px] text-zinc-600">
+                    {formatTs(approval.created_at)}
+                  </span>
                 </div>
-                <p className="mt-2 whitespace-pre-wrap text-sm text-zinc-200">
+                <p className="mt-3 whitespace-pre-wrap text-sm leading-6 text-zinc-200">
                   {approval.action_description}
                 </p>
-                <div className="mt-3 flex gap-2">
-                  <form
-                    action={decideApprovalAction.bind(
-                      null,
-                      approval.id,
-                      "approved",
-                    )}
-                  >
-                    <Button type="submit" variant="primary">
-                      Approve
-                    </Button>
-                  </form>
-                  <form
-                    action={decideApprovalAction.bind(
-                      null,
-                      approval.id,
-                      "denied",
-                    )}
-                  >
-                    <Button type="submit" variant="danger">
-                      Deny
-                    </Button>
-                  </form>
-                </div>
+                <ApprovalActions approvalId={approval.id} />
               </li>
             ))}
           </ul>
         )}
       </Card>
 
-      <Card title={`Recent decisions (${decidedOnly.length})`}>
+      <Card kicker="Audit trail" title={`Recent decisions (${decidedOnly.length})`}>
         {decidedOnly.length === 0 ? (
-          <EmptyState title="No decisions yet" />
+          <EmptyState icon="shield" title="No decisions yet" />
         ) : (
-          <ul className="space-y-2">
+          <ul className="stagger space-y-2">
             {decidedOnly.map((approval) => (
               <li
                 key={approval.id}
-                className="flex flex-wrap items-center gap-2 rounded-md border border-zinc-800 bg-zinc-950/60 p-2.5 text-xs"
+                className="inset-panel flex flex-wrap items-center gap-2 p-3 text-xs"
               >
-                <Badge tone={approval.status === "approved" ? "green" : "red"}>
+                <Badge tone={approval.status === "approved" ? "green" : "red"} dot>
                   {approval.status}
                 </Badge>
                 <span className="min-w-0 flex-1 truncate text-zinc-300">
                   {approval.action_description}
                 </span>
-                <span className="text-[11px] text-zinc-600">
+                <span className="text-[10px] text-zinc-600">
                   {nameOf(approval.requested_by_agent_id)} · {formatTs(approval.decided_at)}
                 </span>
               </li>

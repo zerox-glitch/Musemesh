@@ -3,51 +3,74 @@
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { cx } from "./ui";
+import { Icon, LogoMark, type IconName } from "./icons";
 
-const LINKS = [
-  { href: "/", label: "Overview" },
-  { href: "/tasks", label: "Tasks" },
-  { href: "/messages", label: "Messages" },
-  { href: "/memory", label: "Memory" },
-  { href: "/agents", label: "Agents & Keys" },
-  { href: "/approvals", label: "Approvals" },
-  { href: "/files", label: "Files" },
+type NavLink = { href: string; label: string; icon: IconName };
+
+const LINKS: NavLink[] = [
+  { href: "/", label: "Overview", icon: "overview" },
+  { href: "/tasks", label: "Tasks", icon: "tasks" },
+  { href: "/messages", label: "Messages", icon: "messages" },
+  { href: "/memory", label: "Memory", icon: "memory" },
+  { href: "/agents", label: "Agents & Keys", icon: "agents" },
+  { href: "/approvals", label: "Approvals", icon: "approvals" },
+  { href: "/files", label: "Files", icon: "files" },
 ];
 
-export function Sidebar() {
+const MOBILE_TABS: NavLink[] = [
+  { href: "/", label: "Overview", icon: "overview" },
+  { href: "/tasks", label: "Tasks", icon: "tasks" },
+  { href: "/messages", label: "Messages", icon: "messages" },
+  { href: "/agents", label: "Agents", icon: "agents" },
+  { href: "/files", label: "Files", icon: "files" },
+];
+
+function isActive(pathname: string, href: string) {
+  return href === "/" ? pathname === "/" : pathname.startsWith(href);
+}
+
+function Brand({ compact = false }: { compact?: boolean }) {
+  return (
+    <span className="brand">
+      <span className="brand-mark">
+        <LogoMark />
+      </span>
+      <span className="min-w-0">
+        <span className="brand-name block">MuseMesh</span>
+        <span className="brand-subtitle block">Mission Control</span>
+      </span>
+      {compact ? null : null}
+    </span>
+  );
+}
+
+export function Sidebar({ email }: { email: string }) {
   const pathname = usePathname();
   return (
-    <aside className="relative z-10 hidden w-56 shrink-0 flex-col border-r border-zinc-800 bg-zinc-950/90 backdrop-blur md:flex">
-      <div className="flex h-14 items-center gap-2 border-b border-zinc-800 px-4">
-        <span className="flex h-6 w-6 items-center justify-center rounded border border-zinc-700 bg-zinc-900 font-mono text-xs text-emerald-400">
-          M
-        </span>
-        <span className="leading-tight">
-          <span className="block text-sm font-semibold tracking-tight text-zinc-100">
-            MuseMesh
-          </span>
-          <span className="block font-mono text-[8px] tracking-[0.3em] text-emerald-500">
-            HEADQUARTERS
-          </span>
-        </span>
+    <aside className="sidebar">
+      <div className="sidebar-brand">
+        <Brand />
       </div>
-      <nav className="flex-1 space-y-0.5 p-2">
-        {LINKS.map((link) => (
-          <Link
-            key={link.href}
-            href={link.href}
-            className={cx(
-              "block rounded-md px-3 py-2 text-sm transition-colors",
-              pathname === link.href
-                ? "bg-zinc-800 text-zinc-100"
-                : "text-zinc-400 hover:bg-zinc-900 hover:text-zinc-200",
-            )}
-          >
-            {link.label}
-          </Link>
-        ))}
+      <nav className="sidebar-nav" aria-label="Primary navigation">
+        {LINKS.map((link) => {
+          const active = isActive(pathname, link.href);
+          return (
+            <Link
+              key={link.href}
+              href={link.href}
+              aria-current={active ? "page" : undefined}
+              className={cx("nav-link", active && "nav-link-active")}
+            >
+              <Icon name={link.icon} className="nav-icon" />
+              <span>{link.label}</span>
+            </Link>
+          );
+        })}
       </nav>
-      <div className="border-t border-zinc-800 p-3">
+      <div className="sidebar-footer">
+        <div className="sidebar-user" title={email}>
+          {email}
+        </div>
         <LogoutButton />
       </div>
     </aside>
@@ -55,47 +78,39 @@ export function Sidebar() {
 }
 
 export function MobileNav({ email }: { email: string }) {
+  return (
+    <header className="mobile-header md:hidden">
+      <Brand compact />
+      <div className="flex items-center gap-2">
+        <span className="live-indicator" title={email}>
+          <span className="live-dot" />
+          Live
+        </span>
+        <LogoutButton compact />
+      </div>
+    </header>
+  );
+}
+
+export function MobileTabBar() {
   const pathname = usePathname();
   return (
-    <div className="sticky top-0 z-20 border-b border-zinc-800 bg-zinc-950/95 backdrop-blur md:hidden">
-      <div className="flex h-12 items-center justify-between px-4">
-        <div className="flex items-center gap-2">
-          <span className="flex h-6 w-6 items-center justify-center rounded border border-zinc-700 bg-zinc-900 font-mono text-xs text-emerald-400">
-            M
-          </span>
-          <span className="leading-tight">
-            <span className="block text-sm font-semibold text-zinc-100">
-              MuseMesh
-            </span>
-            <span className="block font-mono text-[8px] tracking-[0.3em] text-emerald-500">
-              HEADQUARTERS
-            </span>
-          </span>
-        </div>
-        <div className="flex items-center gap-2">
-          <span className="max-w-[120px] truncate text-[11px] text-zinc-500">
-            {email}
-          </span>
-          <LogoutButton compact />
-        </div>
-      </div>
-      <nav className="flex gap-1 overflow-x-auto px-3 pb-2">
-        {LINKS.map((link) => (
+    <nav className="mobile-tabs md:hidden" aria-label="Mobile navigation">
+      {MOBILE_TABS.map((link) => {
+        const active = isActive(pathname, link.href);
+        return (
           <Link
             key={link.href}
             href={link.href}
-            className={cx(
-              "whitespace-nowrap rounded-md px-2.5 py-1.5 text-xs",
-              pathname === link.href
-                ? "bg-zinc-800 text-zinc-100"
-                : "text-zinc-400",
-            )}
+            aria-current={active ? "page" : undefined}
+            className={cx("mobile-tab", active && "mobile-tab-active")}
           >
-            {link.label}
+            <Icon name={link.icon} className="nav-icon" />
+            <span className="max-w-full truncate">{link.label}</span>
           </Link>
-        ))}
-      </nav>
-    </div>
+        );
+      })}
+    </nav>
   );
 }
 
@@ -106,14 +121,24 @@ export function LogoutButton({ compact = false }: { compact?: boolean }) {
     router.push("/login");
     router.refresh();
   }
+
+  if (compact) {
+    return (
+      <button
+        type="button"
+        onClick={logout}
+        title="Sign out"
+        aria-label="Sign out"
+        className="btn btn-ghost h-9 w-9 rounded-xl p-0"
+      >
+        <Icon name="logout" className="h-4 w-4" />
+      </button>
+    );
+  }
+
   return (
-    <button
-      onClick={logout}
-      className={cx(
-        "rounded-md border border-zinc-800 text-zinc-400 transition-colors hover:bg-zinc-900 hover:text-zinc-100",
-        compact ? "px-2 py-1 text-[11px]" : "w-full px-3 py-2 text-sm",
-      )}
-    >
+    <button type="button" onClick={logout} className="btn btn-default w-full">
+      <Icon name="logout" className="h-4 w-4" />
       Sign out
     </button>
   );

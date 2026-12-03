@@ -42,22 +42,16 @@ export default async function MemoryPage({
       <div className="flex flex-wrap gap-2 text-xs">
         <Link
           href="/memory"
-          className={`rounded-md border px-2 py-1 ${
-            !params.namespace
-              ? "border-emerald-700 bg-emerald-950 text-emerald-300"
-              : "border-zinc-800 text-zinc-400 hover:bg-zinc-900"
-          }`}
+          className={`filter-chip ${!params.namespace ? "filter-chip-active" : ""}`}
         >
-          all namespaces
+          All namespaces
         </Link>
         {namespaces.map((ns) => (
           <Link
             key={ns}
             href={`/memory?namespace=${encodeURIComponent(ns)}`}
-            className={`rounded-md border px-2 py-1 ${
-              params.namespace === ns
-                ? "border-emerald-700 bg-emerald-950 text-emerald-300"
-                : "border-zinc-800 text-zinc-400 hover:bg-zinc-900"
+            className={`filter-chip ${
+              params.namespace === ns ? "filter-chip-active" : ""
             }`}
           >
             {ns}
@@ -65,7 +59,7 @@ export default async function MemoryPage({
         ))}
       </div>
 
-      <Card title="New / update entry">
+      <Card kicker="Knowledge base" title="New / update entry">
         <form action={saveMemoryAction} className="grid gap-3 sm:grid-cols-2">
           <Field label="Namespace">
             <Input
@@ -91,19 +85,17 @@ export default async function MemoryPage({
         </form>
       </Card>
 
-      <Card title={`Entries (${entries.length})`}>
+      <Card kicker="Durable knowledge" title={`Entries (${entries.length})`}>
         {entries.length === 0 ? (
           <EmptyState
+            icon="memory"
             title="No memory entries"
             hint="Agents write durable facts here via the memory API."
           />
         ) : (
-          <ul className="space-y-3">
+          <ul className="stagger space-y-3">
             {entries.map((entry) => (
-              <li
-                key={entry.id}
-                className="rounded-md border border-zinc-800 bg-zinc-950/60 p-3"
-              >
+              <li key={entry.id} className="inset-panel p-4">
                 <div className="flex flex-wrap items-center gap-2">
                   <Badge tone="violet">{entry.namespace}</Badge>
                   <span className="font-mono text-sm text-zinc-200">
@@ -115,7 +107,7 @@ export default async function MemoryPage({
                   </span>
                 </div>
                 <details className="mt-2">
-                  <summary className="cursor-pointer text-xs text-zinc-500 hover:text-zinc-300">
+                  <summary className="cursor-pointer text-xs text-zinc-500 transition-colors hover:text-teal-200">
                     View / edit value
                   </summary>
                   <form action={saveMemoryAction} className="mt-2 space-y-2">
