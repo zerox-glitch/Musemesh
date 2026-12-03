@@ -1,21 +1,38 @@
 import type { CSSProperties } from "react";
+import Image from "next/image";
 import type { Agent } from "@/lib/db/types";
 import { cx } from "./ui";
-import { LogoMark } from "./icons";
 
 const TONES = ["teal", "violet", "azure", "rose"] as const;
+type OrbTone = (typeof TONES)[number];
+
+const ORB_PORTRAITS = ["worker", "video", "master"] as const;
+
+function hashText(text: string) {
+  let hash = 0;
+  for (const char of text) hash = (hash * 31 + char.charCodeAt(0)) >>> 0;
+  return hash;
+}
 
 function toneFor(agent: Pick<Agent, "name" | "role" | "specialty">) {
   if (agent.role === "master") return "gold";
   const text = `${agent.name} ${agent.specialty}`;
-  let hash = 0;
-  for (const char of text) hash = (hash * 31 + char.charCodeAt(0)) >>> 0;
-  return TONES[hash % TONES.length];
+  return TONES[hashText(text) % TONES.length];
 }
 
-function initials(name: string) {
-  const parts = name.trim().split(/\s+/).slice(0, 2);
-  return parts.map((part) => part[0]?.toUpperCase() ?? "").join("") || "M";
+/**
+ * The supplied mission-control artwork uses luminous, cloudy portraits rather
+ * than flat monograms. Keep those portraits deterministic for every real
+ * agent while preserving the role/specialty matches from the reference.
+ */
+function portraitFor(agent: Pick<Agent, "name" | "role" | "specialty">) {
+  if (agent.role === "master") return "master";
+  const text = `${agent.name} ${agent.specialty}`.toLowerCase();
+  if (/video|film|edit|youtube|motion/.test(text)) return "video";
+  if (/worker|ops|general|code|dev|deploy|automat|engineer|infra/.test(text)) {
+    return "worker";
+  }
+  return ORB_PORTRAITS[hashText(text) % ORB_PORTRAITS.length];
 }
 
 /**
@@ -27,18 +44,21 @@ export function AgentOrb({
   size = 56,
   className,
   pulse = true,
+  tone,
 }: {
   agent: Pick<Agent, "name" | "role" | "specialty" | "status">;
   size?: number;
   className?: string;
   pulse?: boolean;
+  tone?: OrbTone;
 }) {
-  const tone = toneFor(agent);
+  const resolvedTone = tone ?? toneFor(agent);
+  const portrait = portraitFor(agent);
   return (
     <span
       className={cx(
         "agent-orb",
-        `agent-orb-${tone}`,
+        `agent-orb-${resolvedTone}`,
         `agent-status-${agent.status}`,
         className,
       )}
@@ -46,11 +66,19 @@ export function AgentOrb({
       title={`${agent.name} · ${agent.status}`}
     >
       <span className="agent-orb-core">
-        {agent.role === "master" ? (
-          <LogoMark className="agent-orb-logo" />
-        ) : (
-          <span className="agent-orb-initials">{initials(agent.name)}</span>
-        )}
+        {/* The portrait already carries the reference's cloudy glass and
+            luminous rim; the surrounding CSS supplies live status light. */}
+        <Image
+          src={`/orbs/${portrait}.png`}
+          alt=""
+          aria-hidden
+          width={512}
+          height={512}
+          className="agent-orb-portrait"
+          draggable={false}
+          unoptimized
+          loading="eager"
+        />
       </span>
       {pulse ? <span className="agent-orb-pulse" aria-hidden /> : null}
     </span>

@@ -171,19 +171,15 @@ export function StatCard({
   hint?: string;
 }) {
   return (
-    <div className={cx("glass stat-card", `stat-${tone}`)}>
-      <div className="flex items-start justify-between gap-3">
-        <div>
-          <div className="stat-label">{label}</div>
-          <div className="stat-value">{value}</div>
-          {hint ? <div className="stat-hint">{hint}</div> : null}
-        </div>
-        {icon ? (
-          <span className="stat-icon">
-            <Icon name={icon} className="h-5 w-5" />
-          </span>
-        ) : null}
-      </div>
+    <div className={cx("glass stat-card", `stat-${tone}`)} title={hint}>
+      {icon ? (
+        <span className="stat-icon">
+          <Icon name={icon} className="h-5 w-5" />
+        </span>
+      ) : null}
+      <div className="stat-label">{label}</div>
+      <div className="stat-value">{value}</div>
+      {hint ? <span className="sr-only">{hint}</span> : null}
     </div>
   );
 }
