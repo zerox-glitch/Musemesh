@@ -17,7 +17,7 @@ const LINKS = [
 export function Sidebar() {
   const pathname = usePathname();
   return (
-    <aside className="hidden w-56 shrink-0 flex-col border-r border-zinc-800 bg-zinc-950 md:flex">
+    <aside className="relative z-10 hidden w-56 shrink-0 flex-col border-r border-zinc-800 bg-zinc-950/90 backdrop-blur md:flex">
       <div className="flex h-14 items-center gap-2 border-b border-zinc-800 px-4">
         <span className="flex h-6 w-6 items-center justify-center rounded border border-zinc-700 bg-zinc-900 font-mono text-xs text-emerald-400">
           M

@@ -5,6 +5,9 @@ import { CountUp } from "@/components/hq/count-up";
 import { LiveClock } from "@/components/hq/live-clock";
 import { MeshBackground } from "@/components/hq/mesh-background";
 import { MeshMap } from "@/components/hq/mesh-map";
+import { ReactorCore } from "@/components/hq/reactor-core";
+import { TiltCard } from "@/components/hq/tilt-card";
+import { Transmission } from "@/components/hq/transmission";
 import {
   Badge,
   Card,
@@ -72,37 +75,62 @@ export default async function OverviewPage() {
   return (
     <div className="space-y-6">
       {/* ------------------------- HQ HERO ------------------------- */}
-      <section className="relative overflow-hidden rounded-2xl border border-zinc-800 bg-zinc-950/80">
+      <section className="relative overflow-hidden rounded-2xl border border-emerald-900/40 bg-zinc-950/75 shadow-[0_0_90px_-32px_rgba(16,185,129,0.45)]">
+        <div className="hq-aurora" />
         <MeshBackground className="absolute inset-0 h-full w-full opacity-70" />
         <div className="hq-grid-bg absolute inset-0 opacity-70" />
-        <div className="pointer-events-none absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-emerald-400/60 to-transparent" />
+        <div className="hq-horizon" />
+        <div className="pointer-events-none absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-emerald-400/70 to-transparent" />
 
         <div className="relative p-5 md:p-7">
-          <div className="flex flex-wrap items-start justify-between gap-4">
-            <div>
+          <div className="flex flex-wrap items-center justify-between gap-6">
+            <div className="min-w-0 flex-1">
               <div className="flex items-center gap-2 font-mono text-[10px] uppercase tracking-[0.35em] text-emerald-400">
                 <span className="hq-live-dot h-1.5 w-1.5 rounded-full bg-emerald-400" />
                 MuseMesh // Headquarters
               </div>
-              <h1 className="hq-shimmer-text mt-2 text-2xl font-semibold tracking-tight md:text-3xl">
+              <h1 className="hq-shimmer-text mt-3 max-w-xl text-3xl font-semibold leading-tight tracking-tight md:text-5xl">
                 Agent command deck
               </h1>
-              <p className="mt-1 text-sm text-zinc-500">
+              <p className="mt-2 max-w-lg text-sm text-zinc-400">
                 Live operations across the mesh. Every signal is real.
               </p>
+              <div className="mt-4 flex flex-wrap gap-2 font-mono text-[9px] uppercase tracking-[0.2em]">
+                <span className="inline-flex items-center gap-1.5 rounded-full border border-emerald-800/60 bg-emerald-950/30 px-2.5 py-1 text-emerald-300">
+                  <span className="hq-live-dot h-1 w-1 rounded-full bg-emerald-400" />
+                  Mesh online
+                </span>
+                <span className="rounded-full border border-zinc-800 bg-zinc-900/60 px-2.5 py-1 text-zinc-400">
+                  Secure channel
+                </span>
+                <span className="rounded-full border border-zinc-800 bg-zinc-900/60 px-2.5 py-1 text-zinc-400">
+                  {agents.length} nodes linked
+                </span>
+              </div>
             </div>
-            <div className="text-left font-mono sm:text-right">
-              <LiveClock className="text-lg text-zinc-200" />
-              <p className="mt-1 text-[11px] text-zinc-500">
-                {agents.length} agents linked · {active} active · {queued} queued
-              </p>
-              <p className="mt-0.5 text-[10px] uppercase tracking-widest text-emerald-500/80">
-                uplink stable
-              </p>
+
+            <div className="mx-auto flex flex-col items-center">
+              <ReactorCore />
+              <div className="mt-1 text-center font-mono">
+                <LiveClock className="text-base text-zinc-200" />
+                <p className="mt-1 text-[10px] text-zinc-500">
+                  {agents.length} agents · {active} active · {queued} queued
+                </p>
+                <p className="mt-0.5 text-[9px] uppercase tracking-[0.3em] text-emerald-500/80">
+                  uplink stable
+                </p>
+              </div>
             </div>
           </div>
 
-          <div className="mt-5 rounded-xl border border-zinc-800/80 bg-zinc-950/55 backdrop-blur-sm">
+          <div className="mt-5 overflow-hidden rounded-xl border border-zinc-800/80 bg-zinc-950/55 backdrop-blur-sm">
+            <div className="flex items-center justify-between border-b border-zinc-800/70 px-3 py-1.5 font-mono text-[9px] uppercase tracking-[0.25em] text-zinc-500">
+              <span className="inline-flex items-center gap-1.5">
+                <span className="hq-live-dot h-1 w-1 rounded-full bg-emerald-400" />
+                Live topology
+              </span>
+              <span>mesh.net // {String(agents.length).padStart(2, "0")} nodes</span>
+            </div>
             {agents.length === 0 ? (
               <div className="px-4 py-10 text-center text-sm text-zinc-500">
                 No agents linked yet. Create your first Muse in Agents &amp; Keys.
@@ -119,7 +147,7 @@ export default async function OverviewPage() {
         {stats.map((stat) => (
           <div
             key={stat.label}
-            className="relative overflow-hidden rounded-xl border border-zinc-800 bg-zinc-900/50 px-4 py-3"
+            className="hq-stat relative overflow-hidden rounded-xl border border-zinc-800 bg-zinc-900/50 px-4 py-3 transition-colors hover:border-emerald-800/50"
           >
             <div className="absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-emerald-500/40 to-transparent" />
             <div className="text-[10px] font-medium uppercase tracking-wider text-zinc-500">
@@ -135,7 +163,7 @@ export default async function OverviewPage() {
 
       {/* ------------------------- AGENT STATIONS ------------------------- */}
       <Card
-        title="Agent stations"
+        title="Holographic agent stations"
         action={
           <span className="inline-flex items-center gap-1.5 font-mono text-[10px] uppercase tracking-widest text-emerald-400">
             <span className="hq-live-dot h-1.5 w-1.5 rounded-full bg-emerald-400" />
@@ -196,12 +224,18 @@ export default async function OverviewPage() {
               }
 
               return (
-                <article
+                <div
                   key={agent.id}
-                  className="hq-scan hq-fade-up relative flex flex-col rounded-xl border border-zinc-800 bg-gradient-to-b from-zinc-900/90 to-zinc-950/90 p-4 transition-[border-color,box-shadow,transform] duration-300 hover:-translate-y-0.5 hover:border-emerald-700/50 hover:shadow-[0_0_34px_-12px_rgba(52,211,153,0.45)]"
+                  className="hq-fade-up"
                   style={{ animationDelay: `${index * 70}ms` }}
                 >
-                  <div className="flex items-start gap-3">
+                  <TiltCard
+                    className={`hq-scan flex h-full flex-col rounded-xl border border-zinc-800 bg-gradient-to-b from-zinc-900/95 to-zinc-950/95 p-4 ${
+                      working ? "hq-station-active" : ""
+                    }`}
+                  >
+                    <div className="pointer-events-none absolute inset-x-8 top-0 h-px bg-gradient-to-r from-transparent via-emerald-400/60 to-transparent" />
+                    <div className="flex items-start gap-3">
                     <div className="hq-float">
                       <AgentAvatar agent={agent} size={58} animated />
                     </div>
@@ -219,9 +253,14 @@ export default async function OverviewPage() {
                         seen {relativeTs(agent.last_seen_at)}
                       </p>
                     </div>
-                    <Badge tone={agent.role === "master" ? "violet" : "zinc"}>
-                      {agent.role}
-                    </Badge>
+                    <div className="flex flex-col items-end gap-1">
+                      <span className="font-mono text-[9px] tracking-widest text-zinc-700">
+                        UNIT {String(index + 1).padStart(2, "0")}
+                      </span>
+                      <Badge tone={agent.role === "master" ? "violet" : "zinc"}>
+                        {agent.role}
+                      </Badge>
+                    </div>
                   </div>
 
                   <div className="mt-3 rounded-lg border border-zinc-800/80 bg-black/30 p-3">
@@ -255,13 +294,23 @@ export default async function OverviewPage() {
                   </div>
 
                   <div className="mt-2 flex-1 rounded-lg border border-zinc-800/80 bg-black/30 p-3">
-                    <div className="font-mono text-[9px] uppercase tracking-[0.25em] text-zinc-500">
-                      Latest transmission
+                    <div className="flex items-center justify-between">
+                      <div className="font-mono text-[9px] uppercase tracking-[0.25em] text-zinc-500">
+                        Latest transmission
+                      </div>
+                      {working ? (
+                        <span className="hq-eq text-emerald-400/80" aria-hidden>
+                          <span />
+                          <span />
+                          <span />
+                          <span />
+                        </span>
+                      ) : null}
                     </div>
                     {lastMessage ? (
                       <>
                         <p className="mt-1.5 line-clamp-3 break-words text-xs leading-5 text-zinc-300">
-                          “{lastMessage.body}”
+                          “<Transmission text={lastMessage.body} />”
                         </p>
                         <p className="mt-1 font-mono text-[10px] text-zinc-600">
                           {relativeTs(lastMessage.created_at)}
@@ -289,7 +338,8 @@ export default async function OverviewPage() {
                       {agent.plan_note}
                     </p>
                   ) : null}
-                </article>
+                  </TiltCard>
+                </div>
               );
             })}
           </div>
