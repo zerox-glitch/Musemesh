@@ -167,20 +167,45 @@ export async function requeueTaskAction(taskId: string): Promise<void> {
   revalidatePath("/");
 }
 
-export async function postMessageAction(formData: FormData): Promise<void> {
+export interface PostMessageState {
+  ok: boolean;
+  message: string;
+}
+
+async function postMessage(formData: FormData): Promise<PostMessageState> {
   await admin();
   const body = str(formData, "body");
-  if (!body) return;
+  if (!body) {
+    return { ok: false, message: "Write a message before sending." };
+  }
   const to = str(formData, "to_agent_id");
   const taskId = str(formData, "task_id");
+  const broadcast = !to || to === "broadcast";
   await sendMessageService(getDB(), {
     from_agent_id: null,
-    to_agent_id: to && to !== "broadcast" ? to : null,
+    to_agent_id: broadcast ? null : to,
     task_id: taskId || null,
     body,
   });
   revalidatePath("/messages");
   revalidatePath("/");
+  return {
+    ok: true,
+    message: broadcast
+      ? "Broadcast sent — every agent's doorbell rang."
+      : "Message sent — the agent's doorbell rang.",
+  };
+}
+
+export async function postMessageAction(formData: FormData): Promise<void> {
+  await postMessage(formData);
+}
+
+export async function postMessageStateAction(
+  _previous: PostMessageState,
+  formData: FormData,
+): Promise<PostMessageState> {
+  return postMessage(formData);
 }
 
 export async function saveMemoryAction(formData: FormData): Promise<void> {
