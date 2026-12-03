@@ -4,13 +4,12 @@ import { runMaintenance } from "@/lib/services";
 import { AgentOrb } from "@/components/agent-orb";
 import { Constellation } from "@/components/hq/constellation";
 import { BroadcastComposer } from "@/components/hq/broadcast-composer";
-import { LiveClock } from "@/components/hq/live-clock";
 import { Icon } from "@/components/icons";
+import { LogoutCard } from "@/components/nav";
 import {
   Badge,
   Card,
   EmptyState,
-  PageHeader,
   StatCard,
   StatusDot,
   formatTs,
@@ -47,29 +46,25 @@ export default async function OverviewPage() {
     ["claimed", "in_progress"].includes(task.status),
   ).length;
   const queued = tasks.filter((task) => task.status === "queued").length;
+  const online = agents.filter((agent) => agent.status === "online").length;
+  const unreadCounts = await Promise.all(
+    agents.map((agent) =>
+      db.countUnreadMessages(agent.id, agent.last_inbox_read_at),
+    ),
+  );
+  const unread = unreadCounts.reduce((sum, count) => sum + count, 0);
 
   return (
     <div className="space-y-5">
-      <PageHeader
-        title="Overview"
-        subtitle="A living map of the crew. Every orb, trail, count, and transmission is real."
-        action={
-          <span className="live-indicator">
+      <section className="glass constellation-card overflow-hidden">
+        <header className="constellation-header">
+          <span className="constellation-heading">
             <span className="live-dot" />
-            <LiveClock />
+            Live constellation
           </span>
-        }
-      />
-
-      <section className="glass overflow-hidden">
-        <header className="card-header">
-          <div>
-            <div className="card-kicker">Real-time agent topology</div>
-            <h2 className="card-title">Live constellation</h2>
-          </div>
-          <span className="live-indicator">
+          <span className="constellation-state">
             <span className="live-dot" />
-            {agents.length} linked
+            {online > 0 ? "Now active" : "Standby"}
           </span>
         </header>
         <Constellation agents={agents} tasks={tasks} events={events} />
@@ -78,28 +73,28 @@ export default async function OverviewPage() {
       <div className="stats-grid stagger grid grid-cols-3 gap-2.5 sm:gap-4">
         <StatCard
           label="Tasks"
-          value={tasks.length}
+          value={`${active} active`}
           icon="tasks"
           tone="teal"
-          hint={`${active} active · ${queued} queued`}
+          hint={`${queued} queued`}
         />
         <StatCard
           label="Messages"
-          value={messages.length}
+          value={`${unread} unread`}
           icon="messages"
           tone="violet"
-          hint="Across every channel"
+          hint={`${messages.length} total transmissions`}
         />
         <StatCard
           label="Approvals"
-          value={approvals.length}
+          value={`${approvals.length} pending`}
           icon="approvals"
           tone="gold"
           hint="Awaiting a decision"
         />
       </div>
 
-      <div className="grid gap-4 lg:grid-cols-[1.35fr_1fr]">
+      <div className="overview-secondary grid gap-4 lg:grid-cols-[1.35fr_1fr]">
         <Card
           kicker="Dashboard uplink"
           title="Quick transmission"
@@ -143,6 +138,7 @@ export default async function OverviewPage() {
             </span>
             <Icon name="chevron" className="h-4 w-4 text-zinc-600" />
           </Link>
+          <LogoutCard />
         </div>
       </div>
 

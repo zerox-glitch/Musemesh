@@ -16,7 +16,8 @@
   --glass: rgba(255, 255, 255, 0.045);
   --glass-deep: rgba(8, 12, 14, 0.62);
   --radius: 20px;
-  --font-sans: "Inter",
+  --font-sans: "Inter Variable",
+    "Inter",
     "SF Pro Display",
     "SF Pro Text",
     ui-sans-serif,
@@ -1931,4 +1932,1326 @@ summary {
 
 .text-zinc-600 {
   color: #7b8985;
+}
+
+/* -----------------------------------------------------------------------
+   Aurora Mission Control — reference-matched presentation layer
+   ----------------------------------------------------------------------- */
+
+:root {
+  --bg: #020408;
+  --text: #eef3f2;
+  --muted: #a2b0ac;
+  --subtle: #82918c;
+  --radius: 18px;
+}
+
+body {
+  background: #020408;
+}
+
+.aurora-scene {
+  background:
+    radial-gradient(circle at 50% -12%, rgba(48, 64, 72, 0.18), transparent 46%),
+    linear-gradient(180deg, #03060a 0%, #020408 58%, #030408 100%);
+}
+
+.aurora-teal {
+  top: 26%;
+  left: -38vmax;
+  width: 72vmax;
+  height: 82vmax;
+  opacity: 0.58;
+  background: radial-gradient(
+    circle,
+    rgba(67, 211, 185, 0.52) 0%,
+    rgba(40, 156, 143, 0.2) 34%,
+    transparent 67%
+  );
+}
+
+.aurora-violet {
+  top: 4%;
+  right: -32vmax;
+  width: 70vmax;
+  height: 76vmax;
+  opacity: 0.5;
+  background: radial-gradient(
+    circle,
+    rgba(163, 122, 232, 0.46) 0%,
+    rgba(112, 75, 176, 0.17) 38%,
+    transparent 68%
+  );
+}
+
+.aurora-gold {
+  right: -24vmax;
+  bottom: -22vmax;
+  left: auto;
+  width: 64vmax;
+  height: 66vmax;
+  opacity: 0.38;
+  background: radial-gradient(
+    circle,
+    rgba(231, 187, 115, 0.48) 0%,
+    rgba(177, 129, 67, 0.16) 40%,
+    transparent 69%
+  );
+}
+
+.aurora-mesh {
+  opacity: 0.055;
+  background-size: 26px 26px;
+}
+
+.glass {
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  border-radius: var(--radius);
+  background:
+    linear-gradient(
+      145deg,
+      rgba(255, 255, 255, 0.115),
+      rgba(255, 255, 255, 0.045) 48%,
+      rgba(255, 255, 255, 0.065)
+    ),
+    rgba(7, 11, 16, 0.58);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.12),
+    inset 0 -1px 0 rgba(255, 255, 255, 0.03),
+    0 20px 50px rgba(0, 0, 0, 0.32);
+  backdrop-filter: blur(18px) saturate(140%);
+  -webkit-backdrop-filter: blur(18px) saturate(140%);
+}
+
+.glass-header {
+  border: 1px solid rgba(255, 255, 255, 0.32);
+  background:
+    linear-gradient(
+      140deg,
+      rgba(255, 255, 255, 0.44),
+      rgba(255, 255, 255, 0.2) 52%,
+      rgba(255, 255, 255, 0.28)
+    ),
+    rgba(19, 25, 30, 0.24);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.5),
+    inset 0 -1px 0 rgba(255, 255, 255, 0.12),
+    0 18px 45px rgba(0, 0, 0, 0.28);
+  backdrop-filter: blur(22px) saturate(150%);
+  -webkit-backdrop-filter: blur(22px) saturate(150%);
+}
+
+/* Mobile brand header */
+.mobile-header {
+  position: relative;
+  top: auto;
+  display: block;
+  height: auto;
+  padding: calc(env(safe-area-inset-top) + 14px) 26px 0;
+  border: 0;
+  background: transparent;
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+}
+
+.mobile-brand-card {
+  display: flex;
+  min-height: 112px;
+  align-items: center;
+  justify-content: center;
+  padding: 20px 22px;
+  border-radius: 20px;
+}
+
+.brand-hero {
+  gap: 14px;
+}
+
+.brand-hero .brand-mark {
+  width: 58px;
+  height: 58px;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+}
+
+.brand-hero .brand-mark svg {
+  width: 58px;
+  height: 58px;
+  filter: drop-shadow(0 3px 14px rgba(0, 0, 0, 0.28));
+}
+
+.brand-hero .brand-name {
+  color: #f4f7f6;
+  font-size: clamp(34px, 9.4vw, 46px);
+  font-weight: 580;
+  letter-spacing: -0.045em;
+  line-height: 1;
+  text-shadow: 0 2px 16px rgba(0, 0, 0, 0.35);
+}
+
+.brand-hero .brand-subtitle {
+  margin-top: 6px;
+  color: rgba(240, 246, 243, 0.8);
+  font-family: var(--font-sans);
+  font-size: 8px;
+  font-weight: 600;
+  letter-spacing: 0.36em;
+  text-align: right;
+  text-transform: uppercase;
+  opacity: 1;
+}
+
+/* Floating light-glass mobile tab bar */
+.mobile-tabs {
+  inset: auto 26px calc(18px + env(safe-area-inset-bottom));
+  gap: 2px;
+  padding: 8px;
+  border: 1px solid rgba(255, 255, 255, 0.48);
+  border-radius: 22px;
+  background:
+    linear-gradient(
+      145deg,
+      rgba(255, 255, 255, 0.74),
+      rgba(255, 255, 255, 0.46)
+    );
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.7),
+    inset 0 -1px 0 rgba(255, 255, 255, 0.2),
+    0 20px 50px rgba(0, 0, 0, 0.38);
+  backdrop-filter: blur(24px) saturate(155%);
+  -webkit-backdrop-filter: blur(24px) saturate(155%);
+}
+
+.mobile-tab {
+  gap: 5px;
+  padding: 9px 2px 8px;
+  border-radius: 15px;
+  color: #43514e;
+  font-size: 8.5px;
+  font-weight: 620;
+  letter-spacing: 0.01em;
+}
+
+.mobile-tab .nav-icon {
+  width: 20px;
+  height: 20px;
+  stroke-width: 1.7;
+}
+
+.mobile-tab-active {
+  border-color: rgba(255, 255, 255, 0.45);
+  color: #0d3b33;
+  background:
+    linear-gradient(
+      145deg,
+      rgba(159, 236, 221, 0.74),
+      rgba(119, 209, 194, 0.44)
+    );
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.55),
+    0 5px 18px rgba(45, 150, 134, 0.2);
+}
+
+.mobile-tab-active .nav-icon {
+  color: #0f6b5d;
+  filter: drop-shadow(0 0 6px rgba(30, 135, 117, 0.35));
+  transform: translateY(-1px);
+}
+
+/* Constellation hero */
+.constellation-card {
+  border-radius: 20px;
+}
+
+.constellation-header {
+  display: flex;
+  min-height: 64px;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 0 30px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.12);
+  background: linear-gradient(
+    180deg,
+    rgba(255, 255, 255, 0.045),
+    rgba(255, 255, 255, 0.012)
+  );
+}
+
+.constellation-heading,
+.constellation-state {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  font-size: 9px;
+  font-weight: 650;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+}
+
+.constellation-heading {
+  color: #d7e0dc;
+}
+
+.constellation-state {
+  color: #8df0dc;
+  font-size: 8px;
+  letter-spacing: 0.18em;
+}
+
+.constellation-state .live-dot {
+  width: 5px;
+  height: 5px;
+}
+
+.constellation {
+  height: 300px;
+  border-radius: 0 0 20px 20px;
+  background:
+    radial-gradient(circle at 50% 34%, rgba(119, 234, 213, 0.06), transparent 40%),
+    radial-gradient(circle at 18% 82%, rgba(71, 188, 171, 0.05), transparent 36%),
+    radial-gradient(circle at 84% 76%, rgba(170, 127, 231, 0.05), transparent 36%),
+    radial-gradient(rgba(210, 234, 228, 0.1) 0.55px, transparent 0.7px);
+  background-size: auto, auto, auto, 26px 26px;
+}
+
+.constellation-orb {
+  gap: 8px;
+}
+
+.trail {
+  stroke: rgba(190, 220, 215, 0.22);
+  stroke-width: 1;
+  fill: none;
+}
+
+.trail-flow {
+  stroke-width: 1.1;
+  fill: none;
+  opacity: 0.55;
+}
+
+.trail-active {
+  fill: none;
+}
+
+.orb-label {
+  max-width: 112px;
+  color: #edf3f1;
+  font-size: 11px;
+  font-weight: 560;
+  letter-spacing: -0.01em;
+}
+
+/* Reference-style metric cards */
+.stat-card {
+  display: flex;
+  min-height: 149px;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-start;
+  padding: 25px 10px 16px;
+  overflow: hidden;
+  text-align: center;
+}
+
+.stat-card::after {
+  inset: auto -32% -58% auto;
+  width: 132px;
+  height: 132px;
+  opacity: 0.72;
+}
+
+.stat-icon {
+  width: 42px;
+  height: 42px;
+  margin-bottom: 17px;
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  border-radius: 14px;
+  background: rgba(255, 255, 255, 0.055);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.09),
+    0 8px 22px rgba(0, 0, 0, 0.14);
+}
+
+.stat-icon svg {
+  width: 21px;
+  height: 21px;
+}
+
+.stat-label {
+  color: #eef3f2;
+  font-size: 15px;
+  font-weight: 600;
+  letter-spacing: -0.015em;
+  text-transform: none;
+}
+
+.stat-value {
+  margin-top: 8px;
+  color: var(--stat-color, var(--teal));
+  font-size: 11px;
+  font-weight: 520;
+  letter-spacing: 0.01em;
+  line-height: 1.25;
+}
+
+/* Orb finish: luminous rim and deeper glass core. */
+.agent-orb-gold {
+  --orb-light: #fff3c4;
+  --orb-mid: #e7b85c;
+  --orb-dark: #6b4515;
+}
+
+.agent-orb-teal {
+  --orb-light: #c8fff3;
+  --orb-mid: #57d6c2;
+  --orb-dark: #12504a;
+}
+
+.agent-orb-violet {
+  --orb-light: #ebddff;
+  --orb-mid: #b493f2;
+  --orb-dark: #4a2d73;
+}
+
+.agent-orb-core {
+  border-color: rgba(255, 255, 255, 0.34);
+  background:
+    radial-gradient(
+      circle at 34% 27%,
+      var(--orb-light) 0%,
+      var(--orb-mid) 26%,
+      var(--orb-dark) 66%,
+      #070a0d 100%
+    );
+  box-shadow:
+    0 0 22px color-mix(in srgb, var(--orb-mid) 42%, transparent),
+    0 0 52px color-mix(in srgb, var(--orb-mid) 18%, transparent),
+    inset -10px -12px 22px rgba(0, 0, 0, 0.4),
+    inset 4px 5px 12px rgba(255, 255, 255, 0.3);
+}
+
+.main-content {
+  padding: 18px 26px calc(132px + env(safe-area-inset-bottom));
+}
+
+@media (min-width: 768px) {
+  .main-content {
+    padding: 28px 30px 44px;
+  }
+
+  .constellation {
+    height: 440px;
+  }
+}
+
+@media (max-width: 420px) {
+  .mobile-header {
+    padding-right: 22px;
+    padding-left: 22px;
+  }
+
+  .main-content {
+    padding-right: 22px;
+    padding-left: 22px;
+  }
+
+  .mobile-tabs {
+    right: 22px;
+    left: 22px;
+  }
+
+  .mobile-brand-card {
+    min-height: 104px;
+    padding: 18px;
+  }
+
+  .brand-hero .brand-mark,
+  .brand-hero .brand-mark svg {
+    width: 50px;
+    height: 50px;
+  }
+
+  .constellation {
+    height: 290px;
+  }
+
+  .constellation-header {
+    min-height: 58px;
+    padding: 0 22px;
+  }
+
+  .constellation-heading {
+    font-size: 8px;
+    letter-spacing: 0.18em;
+  }
+
+  .constellation-state {
+    font-size: 7px;
+    letter-spacing: 0.14em;
+  }
+
+  .stat-card {
+    min-height: 142px;
+    padding: 21px 7px 14px;
+  }
+
+  .stat-icon {
+    width: 38px;
+    height: 38px;
+    margin-bottom: 14px;
+  }
+
+  .stat-label {
+    font-size: 13px;
+  }
+
+  .stat-value {
+    font-size: 10px;
+  }
+
+  .orb-label {
+    max-width: 92px;
+    font-size: 10px;
+  }
+}
+
+/* Reference proportion tuning for 360–390px viewports. */
+.main-content {
+  padding-top: 0;
+}
+
+.page-header {
+  padding-top: 18px;
+}
+
+.mobile-brand-card {
+  min-height: 112px;
+}
+
+.brand-hero .brand-name {
+  font-size: clamp(36px, 9.8vw, 46px);
+}
+
+.constellation {
+  height: 300px;
+}
+
+.constellation-header {
+  min-height: 60px;
+}
+
+.constellation-orb {
+  display: block;
+}
+
+.constellation-orb > .relative {
+  display: inline-grid;
+}
+
+.orb-label {
+  position: absolute;
+  top: 100%;
+  left: 50%;
+  margin-top: 8px;
+  transform: translateX(-50%);
+  white-space: nowrap;
+}
+
+.stat-card {
+  min-height: 149px;
+  padding: 25px 10px 16px;
+}
+
+.stat-label {
+  font-size: 15px;
+}
+
+.mobile-tabs {
+  bottom: calc(24px + env(safe-area-inset-bottom));
+}
+
+@media (min-width: 768px) {
+  .main-content {
+    padding-top: 28px;
+  }
+
+  .page-header {
+    padding-top: 0;
+  }
+}
+
+@media (max-width: 420px) {
+  .mobile-brand-card {
+    min-height: 112px;
+  }
+
+  .constellation {
+    height: 300px;
+  }
+
+  .constellation-header {
+    min-height: 60px;
+  }
+
+  .stat-card {
+    min-height: 149px;
+    padding: 25px 8px 16px;
+  }
+
+  .stat-label {
+    font-size: 14px;
+  }
+}
+
+@media (max-width: 380px) {
+  .mobile-header,
+  .main-content {
+    padding-right: 20px;
+    padding-left: 20px;
+  }
+
+  .mobile-tabs {
+    right: 20px;
+    left: 20px;
+  }
+}
+
+/* Glass luminance matched to the supplied mission-control reference. */
+.glass-header {
+  background:
+    linear-gradient(
+      140deg,
+      rgba(255, 255, 255, 0.6),
+      rgba(255, 255, 255, 0.36) 52%,
+      rgba(255, 255, 255, 0.46)
+    ),
+    rgba(24, 30, 36, 0.26);
+}
+
+.glass {
+  background:
+    linear-gradient(
+      145deg,
+      rgba(255, 255, 255, 0.17),
+      rgba(255, 255, 255, 0.08) 48%,
+      rgba(255, 255, 255, 0.1)
+    ),
+    rgba(7, 11, 16, 0.5);
+}
+
+.stat-card {
+  background:
+    linear-gradient(
+      145deg,
+      rgba(255, 255, 255, 0.2),
+      rgba(255, 255, 255, 0.085) 52%,
+      rgba(255, 255, 255, 0.11)
+    ),
+    rgba(9, 13, 18, 0.48);
+}
+
+.mobile-tabs {
+  background:
+    linear-gradient(
+      145deg,
+      rgba(255, 255, 255, 0.66),
+      rgba(255, 255, 255, 0.4)
+    );
+}
+
+.mobile-tab-active {
+  background:
+    linear-gradient(
+      145deg,
+      rgba(159, 236, 221, 0.58),
+      rgba(119, 209, 194, 0.32)
+    );
+}
+
+@media (max-width: 420px) {
+  .mobile-header,
+  .main-content {
+    padding-right: 26px;
+    padding-left: 26px;
+  }
+
+  .mobile-tabs {
+    right: 26px;
+    left: 26px;
+  }
+}
+
+@media (max-width: 380px) {
+  .mobile-header,
+  .main-content {
+    padding-right: 20px;
+    padding-left: 20px;
+  }
+
+  .mobile-tabs {
+    right: 20px;
+    left: 20px;
+  }
+}
+
+/* -----------------------------------------------------------------------
+   Aurora reference photo — matched presentation layer
+   The supplied image is a phone render. Its screen is 795px wide with a
+   716px content column; these measurements translate that composition to
+   the 390px mobile viewport while leaving the desktop shell intact.
+   ----------------------------------------------------------------------- */
+
+.aurora-scene {
+  background:
+    radial-gradient(ellipse at 4% 18%, rgba(90, 172, 196, 0.55), transparent 24%),
+    radial-gradient(ellipse at 96% 14%, rgba(180, 125, 172, 0.58), transparent 24%),
+    radial-gradient(ellipse at 0% 22%, rgba(30, 90, 125, 0.15), transparent 48%),
+    linear-gradient(180deg, #03060a 0%, #020408 58%, #030408 100%);
+}
+
+.aurora-teal {
+  top: 10%;
+  left: -29vmax;
+  width: 78vmax;
+  height: 88vmax;
+  opacity: 0.22;
+  background: radial-gradient(
+    circle,
+    rgba(58, 176, 210, 0.52) 0%,
+    rgba(37, 133, 160, 0.22) 36%,
+    transparent 68%
+  );
+}
+
+.aurora-violet {
+  top: 5%;
+  right: -28vmax;
+  width: 74vmax;
+  height: 80vmax;
+  opacity: 0.09;
+  background: radial-gradient(
+    circle,
+    rgba(160, 130, 195, 0.5) 0%,
+    rgba(120, 85, 170, 0.18) 34%,
+    transparent 61%
+  );
+}
+
+.aurora-gold {
+  right: -20vmax;
+  bottom: -20vmax;
+  left: auto;
+  width: 66vmax;
+  height: 68vmax;
+  opacity: 0.46;
+  background: radial-gradient(
+    circle,
+    rgba(231, 187, 115, 0.5) 0%,
+    rgba(177, 129, 67, 0.18) 40%,
+    transparent 69%
+  );
+}
+
+.aurora-mesh {
+  opacity: 0.1;
+  background-image: radial-gradient(
+    rgba(220, 241, 236, 0.8) 0.6px,
+    transparent 0.75px
+  );
+  background-size: 25px 25px;
+}
+
+/* Rich, cloudy glass for the agent orbs. */
+.agent-orb::before,
+.agent-orb::after {
+  content: "";
+  position: absolute;
+  border-radius: inherit;
+  pointer-events: none;
+}
+
+.agent-orb::before {
+  inset: -6px;
+  z-index: -1;
+  border: 1px solid color-mix(in srgb, var(--orb-mid) 52%, transparent);
+  box-shadow:
+    0 0 12px color-mix(in srgb, var(--orb-mid) 28%, transparent),
+    inset 0 0 10px color-mix(in srgb, var(--orb-mid) 18%, transparent);
+}
+
+.agent-orb::after {
+  inset: -14px;
+  z-index: -2;
+  border: 1px solid color-mix(in srgb, var(--orb-mid) 22%, transparent);
+  opacity: 0.65;
+}
+
+.agent-orb-core::before {
+  content: "";
+  position: absolute;
+  inset: -22%;
+  border-radius: 50%;
+  background:
+    radial-gradient(circle at 68% 70%, rgba(255, 255, 255, 0.28), transparent 20%),
+    radial-gradient(circle at 28% 64%, rgba(255, 255, 255, 0.16), transparent 26%),
+    conic-gradient(
+      from 35deg,
+      transparent 0deg,
+      rgba(255, 255, 255, 0.2) 42deg,
+      transparent 100deg,
+      rgba(4, 8, 14, 0.3) 158deg,
+      rgba(255, 255, 255, 0.16) 220deg,
+      transparent 292deg,
+      rgba(255, 255, 255, 0.2) 360deg
+    );
+  mix-blend-mode: soft-light;
+  opacity: 0.82;
+  animation: orb-swirl 20s linear infinite;
+}
+
+.agent-orb-gold {
+  --orb-light: #f2d8b8;
+  --orb-mid: #c39a70;
+  --orb-dark: #5a4226;
+}
+
+.agent-orb-teal {
+  --orb-light: #a0cfc8;
+  --orb-mid: #3f948c;
+  --orb-dark: #103638;
+}
+
+.agent-orb-violet {
+  --orb-light: #c0b8cc;
+  --orb-mid: #7f7396;
+  --orb-dark: #2c2538;
+}
+
+.constellation-master .agent-orb {
+  filter: drop-shadow(0 10px 24px rgba(232, 200, 132, 0.08));
+}
+
+.orb-label {
+  color: #ece7dc;
+}
+
+@keyframes orb-swirl {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@media (max-width: 767px) {
+  .mobile-header,
+  .main-content {
+    padding-right: 20px;
+    padding-left: 20px;
+  }
+
+  /* The reference is a still composition; keep its nebula light stable. */
+  .aurora-blob {
+    animation: none;
+  }
+
+  .mobile-header {
+    padding-top: calc(env(safe-area-inset-top) + 14px);
+  }
+
+  .mobile-brand-card {
+    min-height: 123px;
+    padding: 20px 22px;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.32);
+    border-radius: 20px;
+    background:
+      radial-gradient(circle at 12% 48%, rgba(30, 60, 65, 0.2), transparent 35%),
+      radial-gradient(circle at 90% 44%, rgba(80, 50, 110, 0.15), transparent 40%),
+      linear-gradient(
+        140deg,
+        rgba(75, 105, 110, 0.3),
+        rgba(210, 220, 216, 0.45) 52%,
+        rgba(130, 110, 150, 0.22)
+      ),
+      rgba(22, 27, 31, 0.28);
+  }
+
+  .mobile-brand-card-overview {
+    border-bottom: 0;
+    border-radius: 20px 20px 0 0;
+  }
+
+  .brand-hero {
+    gap: 15px;
+  }
+
+  .brand-hero .brand-mark {
+    width: 54px;
+    height: 54px;
+    border: 1px solid rgba(255, 255, 255, 0.28);
+    border-radius: 9999px;
+    background:
+      radial-gradient(
+        circle at 34% 27%,
+        #8fb0a6 0%,
+        #4f8f88 20%,
+        #3c4b67 48%,
+        #242433 70%,
+        #0a0b11 100%
+      );
+    box-shadow:
+      0 0 22px rgba(119, 234, 213, 0.25),
+      0 0 42px rgba(179, 154, 253, 0.16),
+      inset -6px -8px 14px rgba(0, 0, 0, 0.36),
+      inset 3px 4px 9px rgba(255, 255, 255, 0.3);
+  }
+
+  .brand-hero .brand-mark svg {
+    width: 35px;
+    height: 35px;
+    filter: drop-shadow(0 2px 7px rgba(0, 0, 0, 0.36));
+  }
+
+  .brand-hero .brand-name {
+    font-size: clamp(39px, 10.7vw, 45px);
+    font-weight: 590;
+  }
+
+  .brand-hero .brand-subtitle {
+    margin-top: 7px;
+    color: rgba(214, 206, 195, 0.78);
+    font-size: 8px;
+    letter-spacing: 0.24em;
+  }
+
+  .constellation-card {
+    margin-top: 0;
+    border-top: 0;
+    border-radius: 0 0 20px 20px;
+    background:
+      linear-gradient(
+        145deg,
+        rgba(185, 225, 220, 0.14),
+        rgba(155, 185, 198, 0.055) 48%,
+        rgba(175, 165, 195, 0.065)
+      ),
+      rgba(25, 38, 44, 0.68);
+  }
+
+  .constellation-header {
+    min-height: 60px;
+    padding: 0 24px;
+    border-bottom-color: rgba(214, 237, 235, 0.13);
+  }
+
+  .constellation-heading {
+    gap: 9px;
+    font-size: 10px;
+    letter-spacing: 0.19em;
+  }
+
+  .constellation-state {
+    gap: 8px;
+    font-size: 9px;
+    letter-spacing: 0.14em;
+  }
+
+  .constellation {
+    height: 312px;
+    border-radius: 0 0 20px 20px;
+    background:
+      radial-gradient(circle at 50% 32%, rgba(119, 234, 213, 0.085), transparent 40%),
+      radial-gradient(circle at 17% 82%, rgba(71, 188, 171, 0.07), transparent 36%),
+      radial-gradient(circle at 84% 76%, rgba(170, 127, 231, 0.065), transparent 36%),
+      radial-gradient(rgba(210, 234, 228, 0.11) 0.55px, transparent 0.7px);
+    background-size: auto, auto, auto, 26px 26px;
+  }
+
+  .constellation-master .agent-orb {
+    width: 92px !important;
+    height: 92px !important;
+  }
+
+  .constellation-orb:not(.constellation-master) .agent-orb {
+    width: 76px !important;
+    height: 76px !important;
+  }
+
+  .orb-label {
+    margin-top: 10px;
+    font-size: 11px;
+    font-weight: 570;
+  }
+
+  .stats-grid {
+    gap: 12px;
+    margin-top: 29px;
+  }
+
+  .stat-card {
+    min-height: 155px;
+    padding: 25px 8px 16px;
+    border-color: rgba(221, 237, 235, 0.17);
+  }
+
+  .stat-teal {
+    background:
+      linear-gradient(145deg, rgba(195, 222, 218, 0.26), rgba(150, 170, 175, 0.12)),
+      rgba(31, 42, 47, 0.62);
+  }
+
+  .stat-violet {
+    background:
+      linear-gradient(145deg, rgba(195, 205, 225, 0.28), rgba(150, 160, 185, 0.13)),
+      rgba(32, 36, 47, 0.61);
+  }
+
+  .stat-gold {
+    background:
+      linear-gradient(145deg, rgba(232, 229, 222, 0.34), rgba(195, 190, 182, 0.15)),
+      rgba(48, 46, 43, 0.57);
+  }
+
+  .stat-label {
+    font-size: 16px;
+    font-weight: 610;
+  }
+
+  .stat-value {
+    font-size: 10px;
+  }
+
+  /* Preserve the working dashboard directly below the calm first screen. */
+  .overview-secondary {
+    margin-top: 170px;
+  }
+
+  .mobile-tabs {
+    right: 20px;
+    bottom: calc(40px + env(safe-area-inset-bottom));
+    left: 20px;
+    border-color: rgba(255, 255, 255, 0.56);
+    background:
+      linear-gradient(
+        145deg,
+        rgba(210, 214, 216, 0.68),
+        rgba(170, 174, 180, 0.56)
+      );
+    box-shadow:
+      inset 0 1px 0 rgba(255, 255, 255, 0.72),
+      inset 0 -1px 0 rgba(255, 255, 255, 0.24),
+      0 20px 50px rgba(0, 0, 0, 0.38);
+  }
+
+  .mobile-tab {
+    color: #514b46;
+    font-size: 10px;
+    font-weight: 630;
+  }
+
+  .mobile-tab:nth-child(2) {
+    background: rgba(190, 160, 138, 0.12);
+  }
+
+  .mobile-tab:nth-child(3) {
+    background: rgba(155, 148, 178, 0.08);
+  }
+
+  .mobile-tab:nth-child(4) {
+    background: rgba(225, 205, 180, 0.38);
+  }
+
+  .mobile-tab:nth-child(5) {
+    background: rgba(235, 205, 165, 0.45);
+  }
+
+  .mobile-tabs .mobile-tab.mobile-tab-active {
+    border-color: rgba(255, 255, 255, 0.48);
+    color: #17463b;
+    background:
+      linear-gradient(
+        145deg,
+        rgba(160, 205, 205, 0.7),
+        rgba(135, 180, 185, 0.55)
+      );
+  }
+}
+
+@media (max-width: 380px) {
+  .mobile-header,
+  .main-content {
+    padding-right: 18px;
+    padding-left: 18px;
+  }
+
+  .mobile-tabs {
+    right: 18px;
+    left: 18px;
+  }
+
+  .mobile-brand-card {
+    min-height: 116px;
+  }
+
+  .brand-hero .brand-name {
+    font-size: 37px;
+  }
+
+  .constellation {
+    height: 302px;
+  }
+
+  .constellation-master .agent-orb {
+    width: 86px !important;
+    height: 86px !important;
+  }
+
+  .constellation-orb:not(.constellation-master) .agent-orb {
+    width: 70px !important;
+    height: 70px !important;
+  }
+
+  .overview-secondary {
+    margin-top: 150px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .agent-orb-core::before {
+    animation: none;
+  }
+}
+
+/* -----------------------------------------------------------------------
+   Reference portraits
+   Cloudy glass portraits and the mission-control seal are sampled from the
+   supplied Aurora render. Live presence, labels, links, and data remain real.
+   ----------------------------------------------------------------------- */
+
+.agent-orb-portrait {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  width: 100%;
+  height: 100%;
+  border-radius: inherit;
+  object-fit: cover;
+  pointer-events: none;
+  user-select: none;
+}
+
+.agent-orb-core::before {
+  z-index: 1;
+}
+
+.agent-orb-core::after {
+  z-index: 2;
+}
+
+.agent-orb-pulse {
+  z-index: -1;
+}
+
+.brand-hero .brand-mark.brand-mark-reference {
+  border: 0;
+  border-radius: 9999px;
+  background: url("/orbs/brand.png") center / cover no-repeat;
+  box-shadow: none;
+}
+
+.brand-hero .brand-mark.brand-mark-reference svg {
+  display: none;
+}
+
+/* Portraits already contain their own cloudy highlights; extra synthetic
+   glare would wash out the reference colors. */
+.agent-orb-core::before,
+.agent-orb-core::after {
+  display: none;
+}
+
+/* Rebalance the nebula toward the reference's visible violet/gold right rim
+   and cooler teal left rim. */
+.aurora-teal {
+  opacity: 0.27;
+}
+
+.aurora-violet {
+  top: 8%;
+  right: -25vmax;
+  width: 72vmax;
+  height: 84vmax;
+  opacity: 0.34;
+  background: radial-gradient(
+    circle,
+    rgba(174, 140, 205, 0.56) 0%,
+    rgba(120, 85, 170, 0.22) 36%,
+    transparent 68%
+  );
+}
+
+.aurora-gold {
+  opacity: 0.5;
+}
+
+.aurora-violet {
+  opacity: 0.45;
+}
+
+.aurora-gold {
+  opacity: 0.55;
+}
+
+@media (max-width: 767px) {
+  .constellation-orb:not(.constellation-master) .agent-orb {
+    width: 78px !important;
+    height: 78px !important;
+  }
+}
+
+@media (max-width: 380px) {
+  .constellation-orb:not(.constellation-master) .agent-orb {
+    width: 72px !important;
+    height: 72px !important;
+  }
+}
+
+.mobile-brand-card {
+  position: relative;
+}
+
+.mobile-header-logout {
+  position: absolute;
+  top: 12px;
+  right: 12px;
+  display: inline-flex;
+}
+
+.mobile-header-logout .btn {
+  width: 34px;
+  min-height: 34px;
+  height: 34px;
+  border-color: rgba(255, 255, 255, 0.16);
+  color: rgba(244, 247, 246, 0.76);
+  background: rgba(4, 8, 12, 0.18);
+}
+
+/* The portrait files include a transparent glow field. Anchor the name just
+   below the visible sphere, not below that invisible outer glow box. */
+.constellation-orb .orb-label {
+  margin-top: -6px;
+}
+
+/* Reference tab proportions: larger optical icons, smaller captions, and a
+   lower caption baseline inside the same floating glass dock. */
+.mobile-tabs {
+  padding: 7px 8px calc(9px + env(safe-area-inset-bottom));
+}
+
+.mobile-tab {
+  gap: 7px;
+  padding: 7px 2px 2px;
+  font-size: 9px;
+}
+
+.mobile-tab .nav-icon {
+  width: 24px;
+  height: 24px;
+}
+
+@media (max-width: 420px) {
+  .stat-icon {
+    margin-bottom: 10px;
+  }
+
+  .stat-value {
+    margin-top: 7px;
+  }
+}
+
+@media (max-width: 767px) {
+  .stat-violet {
+    background:
+      linear-gradient(
+        145deg,
+        rgba(185, 205, 215, 0.26),
+        rgba(145, 160, 180, 0.12)
+      ),
+      rgba(30, 38, 45, 0.62);
+  }
+}
+
+/* Inter's narrower metrics need the reference's larger optical brand size. */
+.brand-hero .brand-name {
+  font-size: clamp(43px, 12vw, 47px);
+}
+
+.brand-hero .brand-subtitle {
+  font-size: 10px;
+  letter-spacing: 0.11em;
+}
+
+/* The compact header uses a tighter lockup than the full reference graphic. */
+@media (max-width: 767px) {
+  .brand-hero {
+    gap: 9px;
+    transform: translateY(1px);
+  }
+
+  .brand-hero .brand-mark {
+    transform: translateY(-2px);
+  }
+}
+
+@media (max-width: 767px) {
+  .mobile-brand-card.mobile-brand-card-secondary {
+    min-height: 88px;
+    justify-content: flex-start;
+    padding: 16px 58px 16px 18px;
+  }
+
+  .mobile-brand-card-secondary .brand-hero {
+    gap: 11px;
+    transform: none;
+  }
+
+  .mobile-brand-card-secondary .brand-hero .brand-mark {
+    width: 44px;
+    height: 44px;
+    transform: none;
+  }
+
+  .mobile-brand-card-secondary .brand-hero .brand-name {
+    font-size: 32px;
+  }
+
+  .mobile-brand-card-secondary .brand-hero .brand-subtitle {
+    font-size: 8px;
+    letter-spacing: 0.18em;
+    text-align: left;
+  }
+}
+
+/* Optical alignment against the supplied Aurora reference at 360–390px. */
+@media (max-width: 767px) {
+  .mobile-brand-card-overview .brand-hero {
+    transform: none;
+  }
+
+  .mobile-brand-card-overview .brand-hero .brand-subtitle {
+    margin-top: 3.5px;
+    transform: translateY(-1.75px);
+  }
+}
+
+@media (min-width: 381px) and (max-width: 767px) {
+  .mobile-brand-card-overview .brand-hero .brand-mark {
+    transform: translateY(0.5px);
+  }
+
+  .mobile-brand-card-overview .brand-hero .brand-name {
+    transform: translateY(2.5px);
+  }
 }

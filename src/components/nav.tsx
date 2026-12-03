@@ -29,17 +29,20 @@ function isActive(pathname: string, href: string) {
   return href === "/" ? pathname === "/" : pathname.startsWith(href);
 }
 
-function Brand({ compact = false }: { compact?: boolean }) {
+function Brand({ variant = "sidebar" }: { variant?: "sidebar" | "hero" }) {
   return (
-    <span className="brand">
-      <span className="brand-mark">
-        <LogoMark />
-      </span>
+    <span className={variant === "hero" ? "brand brand-hero" : "brand"}>
+      {variant === "hero" ? (
+        <span className="brand-mark brand-mark-reference" aria-hidden />
+      ) : (
+        <span className="brand-mark">
+          <LogoMark />
+        </span>
+      )}
       <span className="min-w-0">
         <span className="brand-name block">MuseMesh</span>
         <span className="brand-subtitle block">Mission Control</span>
       </span>
-      {compact ? null : null}
     </span>
   );
 }
@@ -78,15 +81,24 @@ export function Sidebar({ email }: { email: string }) {
 }
 
 export function MobileNav({ email }: { email: string }) {
+  const pathname = usePathname();
+  const overview = pathname === "/";
   return (
-    <header className="mobile-header md:hidden">
-      <Brand compact />
-      <div className="flex items-center gap-2">
-        <span className="live-indicator" title={email}>
-          <span className="live-dot" />
-          Live
-        </span>
-        <LogoutButton compact />
+    <header className="mobile-header md:hidden" title={email}>
+      <div
+        className={cx(
+          "mobile-brand-card glass-header",
+          overview
+            ? "mobile-brand-card-overview"
+            : "mobile-brand-card-secondary",
+        )}
+      >
+        <Brand variant="hero" />
+        {overview ? null : (
+          <span className="mobile-header-logout">
+            <LogoutButton compact />
+          </span>
+        )}
       </div>
     </header>
   );
@@ -140,6 +152,32 @@ export function LogoutButton({ compact = false }: { compact?: boolean }) {
     <button type="button" onClick={logout} className="btn btn-default w-full">
       <Icon name="logout" className="h-4 w-4" />
       Sign out
+    </button>
+  );
+}
+
+/** Mobile-friendly sign-out card for the Overview "more" area. */
+export function LogoutCard() {
+  const router = useRouter();
+  async function logout() {
+    await fetch("/api/auth/logout", { method: "POST" });
+    router.push("/login");
+    router.refresh();
+  }
+  return (
+    <button
+      type="button"
+      onClick={logout}
+      className="glass glass-hover more-link w-full text-left"
+    >
+      <span className="more-icon">
+        <Icon name="logout" className="h-5 w-5" />
+      </span>
+      <span className="min-w-0 flex-1">
+        <span className="more-title">Sign out</span>
+        <span className="more-subtitle">End this admin session</span>
+      </span>
+      <Icon name="chevron" className="h-4 w-4 text-zinc-600" />
     </button>
   );
 }

@@ -25,28 +25,58 @@ type Pulse = {
   to: string;
 };
 
-const CENTER: Point = { x: 50, y: 48 };
+const CENTER: Point = { x: 50, y: 30 };
+const ORB_TONES = ["teal", "violet", "azure", "rose"] as const;
+
+function trailPath(from: Point, to: Point) {
+  const ax = from.x * 10;
+  const ay = from.y * 5;
+  const bx = to.x * 10;
+  const by = to.y * 5;
+  const mx = (ax + bx) / 2;
+  const my = (ay + by) / 2;
+  return `M ${ax} ${ay} Q ${mx} ${my - 34} ${bx} ${by}`;
+}
 
 function layout(agents: Agent[]) {
   const master =
     agents.find((agent) => agent.role === "master") ?? agents[0] ?? null;
   const others = master
-    ? agents.filter((agent) => agent.id !== master.id)
+    ? agents
+        .filter((agent) => agent.id !== master.id)
+        .map((agent, index) => ({ agent, index }))
+        .sort((a, b) => {
+          // The reference composition balances the generalist on the left
+          // and the video specialist on the right. Keep all other agents in
+          // their real creation order.
+          const rank = (agent: Agent) => {
+            const text = `${agent.name} ${agent.specialty}`.toLowerCase();
+            if (/worker|general|ops/.test(text)) return 0;
+            if (/video|film|motion/.test(text)) return 2;
+            return 1;
+          };
+          return rank(a.agent) - rank(b.agent) || a.index - b.index;
+        })
+        .map(({ agent }) => agent)
     : [];
   const points = new Map<string, Point>();
   if (master) points.set(master.id, CENTER);
 
   others.forEach((agent, index) => {
-    const angle =
-      others.length === 2
-        ? index === 0
-          ? 180
-          : 0
-        : -90 + (index * 360) / others.length;
+    if (others.length === 1) {
+      points.set(agent.id, { x: 50, y: 73 });
+      return;
+    }
+    if (others.length === 2) {
+      points.set(agent.id, index === 0 ? { x: 21, y: 72.5 } : { x: 79, y: 72 });
+      return;
+    }
+    // Spread any additional real agents around the lower constellation arc.
+    const angle = 150 - (index * 120) / (others.length - 1);
     const radians = (angle * Math.PI) / 180;
     points.set(agent.id, {
-      x: 50 + Math.cos(radians) * 37,
-      y: CENTER.y + Math.sin(radians) * 28,
+      x: 50 + Math.cos(radians) * 32,
+      y: 48 + Math.sin(radians) * 42,
     });
   });
 
@@ -157,7 +187,7 @@ export function Constellation({
     );
   }
 
-  const workerSize = others.length > 8 ? 44 : others.length > 5 ? 50 : 60;
+  const workerSize = others.length > 8 ? 44 : others.length > 5 ? 54 : 66;
   const pointFor = (id: string) => points.get(id) ?? CENTER;
 
   return (
@@ -187,18 +217,12 @@ export function Constellation({
           const point = pointFor(agent.id);
           return (
             <g key={`trail-${agent.id}`}>
-              <line
-                x1={CENTER.x * 10}
-                y1={CENTER.y * 5}
-                x2={point.x * 10}
-                y2={point.y * 5}
+              <path
+                d={trailPath(CENTER, point)}
                 className="trail"
               />
-              <line
-                x1={CENTER.x * 10}
-                y1={CENTER.y * 5}
-                x2={point.x * 10}
-                y2={point.y * 5}
+              <path
+                d={trailPath(CENTER, point)}
                 className="trail-flow"
               />
             </g>
@@ -208,14 +232,11 @@ export function Constellation({
         {pulses.map((pulse) => {
           const from = pointFor(pulse.from);
           const to = pointFor(pulse.to);
-          const path = `M ${from.x * 10} ${from.y * 5} L ${to.x * 10} ${to.y * 5}`;
+          const path = trailPath(from, to);
           return (
             <g key={pulse.id}>
-              <line
-                x1={from.x * 10}
-                y1={from.y * 5}
-                x2={to.x * 10}
-                y2={to.y * 5}
+              <path
+                d={path}
                 className="trail-active"
               />
               {reducedMotion ? null : (
@@ -246,12 +267,9 @@ export function Constellation({
             ))}
         </span>
         <span className="orb-label">{master.name}</span>
-        <span className={`orb-status-label agent-status-${master.status}`}>
-          {master.status} · master
-        </span>
       </div>
 
-      {others.map((agent) => {
+      {others.map((agent, index) => {
         const point = pointFor(agent.id);
         return (
           <div
@@ -260,7 +278,11 @@ export function Constellation({
             style={{ left: `${point.x}%`, top: `${point.y}%` }}
           >
             <span className="relative inline-grid">
-              <AgentOrb agent={agent} size={workerSize} />
+              <AgentOrb
+                agent={agent}
+                size={workerSize}
+                tone={ORB_TONES[index % ORB_TONES.length]}
+              />
               {pulses
                 .filter((pulse) => pulse.to === agent.id)
                 .map((pulse) => (
@@ -268,9 +290,6 @@ export function Constellation({
                 ))}
             </span>
             <span className="orb-label">{agent.name}</span>
-            <span className={`orb-status-label agent-status-${agent.status}`}>
-              {agent.status}
-            </span>
           </div>
         );
       })}
