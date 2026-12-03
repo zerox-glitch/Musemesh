@@ -13,6 +13,7 @@ import {
   formatTs,
 } from "@/components/ui";
 import { ensureSeed, getDB } from "@/lib/db";
+import { AgentAvatar } from "@/components/agent-avatar";
 import {
   CopyButton,
   GenerateKeyButton,
@@ -76,6 +77,7 @@ export default async function AgentsPage() {
                 key={agent.id}
                 title={
                   <span className="flex items-center gap-2">
+                    <AgentAvatar agent={agent} size={26} showStatus={false} />
                     <StatusDot status={agent.status} />
                     {agent.name}
                   </span>
@@ -87,6 +89,20 @@ export default async function AgentsPage() {
                 }
               >
                 <div className="space-y-4">
+                  <div className="flex items-center gap-3 rounded-lg border border-zinc-800 bg-zinc-950/60 p-3">
+                    <AgentAvatar agent={agent} size={56} />
+                    <div className="min-w-0">
+                      <p className="truncate text-sm font-medium text-zinc-100">
+                        {agent.name}
+                      </p>
+                      <p className="truncate text-xs text-zinc-500">
+                        {agent.specialty || "No specialty set"}
+                      </p>
+                      <p className="mt-0.5 text-[11px] text-zinc-600">
+                        {agent.status} · seen {formatTs(agent.last_seen_at)}
+                      </p>
+                    </div>
+                  </div>
                   <div className="grid gap-2 text-xs text-zinc-500 sm:grid-cols-2">
                     <span>specialty: {agent.specialty || "—"}</span>
                     <span>status: {agent.status}</span>

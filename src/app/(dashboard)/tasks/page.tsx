@@ -236,7 +236,7 @@ export default async function TasksPage({
                 <div className="mb-1 text-[11px] uppercase tracking-wider text-zinc-500">
                   Instructions
                 </div>
-                <p className="whitespace-pre-wrap rounded-md border border-zinc-800 bg-zinc-950 p-3 font-mono text-xs text-zinc-300">
+                <p className="whitespace-pre-wrap break-words rounded-md border border-zinc-800 bg-zinc-950 p-3 font-mono text-xs text-zinc-300">
                   {selected.instructions}
                 </p>
               </div>
@@ -276,7 +276,7 @@ export default async function TasksPage({
                         <div className="text-[11px] text-zinc-500">
                           {nameOf(m.from_agent_id) ?? "dashboard"} → {nameOf(m.to_agent_id) ?? "broadcast"}
                         </div>
-                        <p className="mt-1 whitespace-pre-wrap text-xs text-zinc-300">
+                        <p className="mt-1 whitespace-pre-wrap break-words text-xs text-zinc-300">
                           {m.body}
                         </p>
                       </li>

@@ -125,7 +125,7 @@ export default async function MemoryPage({
                     <Button type="submit">Save new version</Button>
                   </form>
                 </details>
-                <p className="mt-2 line-clamp-2 whitespace-pre-wrap font-mono text-[11px] text-zinc-500">
+                <p className="mt-2 line-clamp-2 whitespace-pre-wrap break-words font-mono text-[11px] text-zinc-500">
                   {entry.value || "(empty)"}
                 </p>
               </li>

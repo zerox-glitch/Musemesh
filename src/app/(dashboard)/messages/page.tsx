@@ -12,6 +12,7 @@ import {
   formatTs,
 } from "@/components/ui";
 import { ensureSeed, getDB } from "@/lib/db";
+import { AgentAvatar } from "@/components/agent-avatar";
 
 export const dynamic = "force-dynamic";
 
@@ -32,6 +33,8 @@ export default async function MessagesPage({
     db.listTasks({ limit: 300 }),
   ]);
 
+  const agentOf = (id: string | null) =>
+    id ? agents.find((a) => a.id === id) : undefined;
   const nameOf = (id: string | null) =>
     id ? (agents.find((a) => a.id === id)?.name ?? "Unknown") : null;
   const taskTitle = (id: string | null) =>
@@ -107,23 +110,40 @@ export default async function MessagesPage({
             {messages.map((m) => (
               <li
                 key={m.id}
-                className="rounded-md border border-zinc-800 bg-zinc-950/60 p-3"
+                className="rounded-lg border border-zinc-800 bg-zinc-950/60 p-3"
               >
-                <div className="flex flex-wrap items-center gap-2 text-[11px] text-zinc-500">
-                  <span className="font-medium text-zinc-300">
-                    {nameOf(m.from_agent_id) ?? "dashboard"}
-                  </span>
-                  <span>→</span>
-                  <span>{nameOf(m.to_agent_id) ?? "all agents"}</span>
-                  {m.task_id ? (
-                    <Badge tone="blue">{taskTitle(m.task_id) ?? "task"}</Badge>
-                  ) : null}
-                  {m.thread_id ? <Badge>thread</Badge> : null}
-                  <span className="ml-auto">{formatTs(m.created_at)}</span>
+                <div className="flex gap-3">
+                  {agentOf(m.from_agent_id) ? (
+                    <AgentAvatar
+                      agent={agentOf(m.from_agent_id)!}
+                      size={34}
+                      showStatus={false}
+                    />
+                  ) : (
+                    <span className="flex h-[34px] w-[34px] shrink-0 items-center justify-center rounded-xl border border-zinc-700 bg-zinc-900 font-mono text-xs text-emerald-400">
+                      D
+                    </span>
+                  )}
+                  <div className="min-w-0 flex-1">
+                    <div className="flex flex-wrap items-center gap-2 text-[11px] text-zinc-500">
+                      <span className="font-medium text-zinc-300">
+                        {nameOf(m.from_agent_id) ?? "dashboard"}
+                      </span>
+                      <span>→</span>
+                      <span>{nameOf(m.to_agent_id) ?? "all agents"}</span>
+                      {m.task_id ? (
+                        <Badge tone="blue">
+                          {taskTitle(m.task_id) ?? "task"}
+                        </Badge>
+                      ) : null}
+                      {m.thread_id ? <Badge>thread</Badge> : null}
+                      <span className="ml-auto">{formatTs(m.created_at)}</span>
+                    </div>
+                    <p className="mt-1.5 whitespace-pre-wrap break-words text-sm text-zinc-300">
+                      {m.body}
+                    </p>
+                  </div>
                 </div>
-                <p className="mt-1.5 whitespace-pre-wrap text-sm text-zinc-300">
-                  {m.body}
-                </p>
               </li>
             ))}
           </ul>

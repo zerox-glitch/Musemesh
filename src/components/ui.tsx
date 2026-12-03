@@ -51,7 +51,7 @@ export function Badge({
   );
 }
 
-const STATUS_COLORS: Record<string, string> = {
+export const STATUS_COLORS: Record<string, string> = {
   online: "bg-emerald-400",
   idle: "bg-sky-400",
   busy: "bg-amber-400",
