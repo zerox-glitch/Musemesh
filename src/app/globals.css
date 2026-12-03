@@ -23,3 +23,263 @@ body {
   scrollbar-width: thin;
   scrollbar-color: #3f3f46 transparent;
 }
+
+/* ============================================================
+   MuseMesh HQ — cinematic control-room motion
+   All animation is decorative; data on screen is always real.
+   ============================================================ */
+
+@keyframes hq-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes hq-float {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-4px);
+  }
+}
+
+@keyframes hq-scan {
+  0% {
+    transform: translateY(-110%);
+  }
+  100% {
+    transform: translateY(110%);
+  }
+}
+
+@keyframes hq-dash {
+  to {
+    stroke-dashoffset: -56;
+  }
+}
+
+@keyframes hq-pulse-ring {
+  0% {
+    transform: scale(0.85);
+    opacity: 0.7;
+  }
+  100% {
+    transform: scale(1.8);
+    opacity: 0;
+  }
+}
+
+@keyframes hq-fade-up {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes hq-eq {
+  0%,
+  100% {
+    transform: scaleY(0.3);
+  }
+  50% {
+    transform: scaleY(1);
+  }
+}
+
+@keyframes hq-blink {
+  50% {
+    opacity: 0.3;
+  }
+}
+
+@keyframes hq-avatar-scan {
+  0% {
+    transform: translateY(-110%);
+  }
+  100% {
+    transform: translateY(110%);
+  }
+}
+
+@keyframes hq-shimmer {
+  0% {
+    background-position: -200% 0;
+  }
+  100% {
+    background-position: 200% 0;
+  }
+}
+
+.hq-grid-bg {
+  background-image:
+    linear-gradient(rgba(255, 255, 255, 0.035) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(255, 255, 255, 0.035) 1px, transparent 1px);
+  background-size: 42px 42px;
+  mask-image: radial-gradient(ellipse at center, black 30%, transparent 78%);
+}
+
+.hq-avatar-ring {
+  --ring: #34d399;
+  position: relative;
+  display: inline-block;
+  border-radius: 0.9rem;
+}
+
+.hq-avatar-ring::before {
+  content: "";
+  position: absolute;
+  inset: -3px;
+  border-radius: inherit;
+  background: conic-gradient(
+    from 0deg,
+    transparent 0 62%,
+    var(--ring) 80%,
+    transparent 100%
+  );
+  animation: hq-spin 4.5s linear infinite;
+  z-index: 0;
+}
+
+.hq-avatar-ring::after {
+  content: "";
+  position: absolute;
+  inset: -3px;
+  border-radius: inherit;
+  box-shadow: 0 0 18px color-mix(in srgb, var(--ring) 35%, transparent);
+  z-index: 0;
+}
+
+.hq-avatar-ring > * {
+  position: relative;
+  z-index: 1;
+}
+
+.hq-avatar-ring[data-status="offline"]::before {
+  animation-duration: 14s;
+  opacity: 0.35;
+}
+
+.hq-scan {
+  position: relative;
+  overflow: hidden;
+}
+
+.hq-scan::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    to bottom,
+    transparent 0%,
+    rgba(52, 211, 153, 0.055) 48%,
+    rgba(52, 211, 153, 0.1) 50%,
+    transparent 100%
+  );
+  transform: translateY(-110%);
+  animation: hq-scan 6s linear infinite;
+  pointer-events: none;
+}
+
+.hq-scan:hover::after {
+  animation-duration: 2.8s;
+}
+
+.hq-avatar-scan {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    to bottom,
+    transparent 0%,
+    rgba(110, 231, 183, 0.05) 42%,
+    rgba(110, 231, 183, 0.22) 50%,
+    rgba(110, 231, 183, 0.05) 58%,
+    transparent 100%
+  );
+  animation: hq-avatar-scan 3.6s linear infinite;
+  pointer-events: none;
+}
+
+.hq-link {
+  stroke-dasharray: 6 8;
+  animation: hq-dash 3s linear infinite;
+}
+
+.hq-node-pulse {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: hq-pulse-ring 2.6s ease-out infinite;
+}
+
+.hq-float {
+  animation: hq-float 5s ease-in-out infinite;
+}
+
+.hq-eq {
+  display: inline-flex;
+  align-items: flex-end;
+  gap: 2px;
+  height: 12px;
+}
+
+.hq-eq span {
+  width: 2px;
+  height: 100%;
+  border-radius: 1px;
+  background: currentColor;
+  transform-origin: bottom;
+  animation: hq-eq 0.9s ease-in-out infinite;
+}
+
+.hq-eq span:nth-child(2) {
+  animation-delay: 0.15s;
+}
+
+.hq-eq span:nth-child(3) {
+  animation-delay: 0.3s;
+}
+
+.hq-eq span:nth-child(4) {
+  animation-delay: 0.45s;
+}
+
+.hq-fade-up {
+  animation: hq-fade-up 0.55s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.hq-page-in {
+  animation: hq-fade-up 0.35s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.hq-shimmer-text {
+  background: linear-gradient(
+    90deg,
+    #a1a1aa 0%,
+    #f4f4f5 40%,
+    #a1a1aa 80%
+  );
+  background-size: 200% 100%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  animation: hq-shimmer 6s linear infinite;
+}
+
+.hq-live-dot {
+  animation: hq-blink 1.6s ease-in-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}

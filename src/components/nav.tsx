@@ -22,8 +22,13 @@ export function Sidebar() {
         <span className="flex h-6 w-6 items-center justify-center rounded border border-zinc-700 bg-zinc-900 font-mono text-xs text-emerald-400">
           M
         </span>
-        <span className="text-sm font-semibold tracking-tight text-zinc-100">
-          MuseMesh
+        <span className="leading-tight">
+          <span className="block text-sm font-semibold tracking-tight text-zinc-100">
+            MuseMesh
+          </span>
+          <span className="block font-mono text-[8px] tracking-[0.3em] text-emerald-500">
+            HEADQUARTERS
+          </span>
         </span>
       </div>
       <nav className="flex-1 space-y-0.5 p-2">
@@ -58,7 +63,14 @@ export function MobileNav({ email }: { email: string }) {
           <span className="flex h-6 w-6 items-center justify-center rounded border border-zinc-700 bg-zinc-900 font-mono text-xs text-emerald-400">
             M
           </span>
-          <span className="text-sm font-semibold text-zinc-100">MuseMesh</span>
+          <span className="leading-tight">
+            <span className="block text-sm font-semibold text-zinc-100">
+              MuseMesh
+            </span>
+            <span className="block font-mono text-[8px] tracking-[0.3em] text-emerald-500">
+              HEADQUARTERS
+            </span>
+          </span>
         </div>
         <div className="flex items-center gap-2">
           <span className="max-w-[120px] truncate text-[11px] text-zinc-500">
