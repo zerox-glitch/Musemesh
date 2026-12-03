@@ -1,8 +1,17 @@
 import Image from "next/image";
+import type { CSSProperties } from "react";
 import { Agent } from "@/lib/db/types";
 import { cx, STATUS_COLORS } from "./ui";
 
 const SPECIALIST_AVATARS = ["video", "research", "writing", "ops", "generic"];
+
+const RING_COLORS: Record<string, string> = {
+  online: "#34d399",
+  idle: "#38bdf8",
+  busy: "#fbbf24",
+  blocked: "#f87171",
+  offline: "#52525b",
+};
 
 /**
  * Deterministic avatar for an agent. Masters always get the command-core
@@ -28,14 +37,16 @@ export function AgentAvatar({
   size = 44,
   className,
   showStatus = true,
+  animated = false,
 }: {
   agent: Pick<Agent, "name" | "role" | "specialty" | "status">;
   size?: number;
   className?: string;
   showStatus?: boolean;
+  animated?: boolean;
 }) {
   const key = avatarKeyFor(agent);
-  return (
+  const avatar = (
     <span
       className={cx(
         "relative inline-block shrink-0 overflow-hidden rounded-xl border border-zinc-700/80 bg-zinc-900 shadow-sm",
@@ -50,6 +61,7 @@ export function AgentAvatar({
         height={size}
         className="h-full w-full object-cover"
       />
+      {animated ? <span className="hq-avatar-scan" aria-hidden /> : null}
       {showStatus ? (
         <span
           className={cx(
@@ -59,6 +71,20 @@ export function AgentAvatar({
           title={agent.status}
         />
       ) : null}
+    </span>
+  );
+
+  if (!animated) return avatar;
+
+  return (
+    <span
+      className="hq-avatar-ring"
+      data-status={agent.status}
+      style={
+        { "--ring": RING_COLORS[agent.status] ?? "#52525b" } as CSSProperties
+      }
+    >
+      {avatar}
     </span>
   );
 }
