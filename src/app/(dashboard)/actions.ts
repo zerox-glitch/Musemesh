@@ -127,11 +127,18 @@ export async function rotateWakeAction(agentId: string): Promise<void> {
   revalidatePath("/agents");
 }
 
-export async function createTaskAction(formData: FormData): Promise<void> {
+export interface TaskFormState {
+  ok: boolean;
+  message: string;
+}
+
+async function createTask(formData: FormData): Promise<TaskFormState> {
   await admin();
   const title = str(formData, "title");
   const instructions = str(formData, "instructions");
-  if (!title || !instructions) return;
+  if (!title || !instructions) {
+    return { ok: false, message: "Add a title and instructions." };
+  }
   const assignee = str(formData, "assigned_agent_id");
   const priority = str(formData, "priority") || "normal";
   const db = getDB();
@@ -144,6 +151,18 @@ export async function createTaskAction(formData: FormData): Promise<void> {
   });
   revalidatePath("/tasks");
   revalidatePath("/");
+  return { ok: true, message: "Task created and routed." };
+}
+
+export async function createTaskAction(formData: FormData): Promise<void> {
+  await createTask(formData);
+}
+
+export async function createTaskStateAction(
+  _previous: TaskFormState,
+  formData: FormData,
+): Promise<TaskFormState> {
+  return createTask(formData);
 }
 
 export async function cancelTaskAction(taskId: string): Promise<void> {
@@ -223,12 +242,40 @@ export async function saveMemoryAction(formData: FormData): Promise<void> {
   revalidatePath("/memory");
 }
 
+export interface ApprovalDecisionState {
+  ok: boolean;
+  message: string;
+}
+
+async function decideApproval(
+  approvalId: string,
+  decision: "approved" | "denied",
+): Promise<ApprovalDecisionState> {
+  await admin();
+  await decideApprovalService(getDB(), approvalId, decision);
+  // Keep the current decision row mounted long enough to show its success
+  // feedback; the 7s live refresh reconciles the queue.
+
+  return {
+    ok: true,
+    message: decision === "approved" ? "Approval recorded." : "Denial recorded.",
+  };
+}
+
 export async function decideApprovalAction(
   approvalId: string,
   decision: "approved" | "denied",
 ): Promise<void> {
-  await admin();
-  await decideApprovalService(getDB(), approvalId, decision);
-  revalidatePath("/approvals");
-  revalidatePath("/");
+  await decideApproval(approvalId, decision);
+}
+
+export async function decideApprovalStateAction(
+  approvalId: string,
+  decision: "approved" | "denied",
+  _previous: ApprovalDecisionState,
+  _formData: FormData,
+): Promise<ApprovalDecisionState> {
+  void _previous;
+  void _formData;
+  return decideApproval(approvalId, decision);
 }

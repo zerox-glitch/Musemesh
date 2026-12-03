@@ -1,20 +1,20 @@
+import type { CSSProperties } from "react";
 import Link from "next/link";
-import { postMessageAction } from "../actions";
-import {
-  Badge,
-  Button,
-  Card,
-  EmptyState,
-  Field,
-  PageHeader,
-  Select,
-  Textarea,
-  formatTs,
-} from "@/components/ui";
+import { Badge, Card, EmptyState, PageHeader, formatTs } from "@/components/ui";
 import { ensureSeed, getDB } from "@/lib/db";
-import { AgentAvatar } from "@/components/agent-avatar";
+import { AgentOrb } from "@/components/agent-orb";
+import { BroadcastComposer } from "@/components/hq/broadcast-composer";
+import { LogoMark } from "@/components/icons";
 
 export const dynamic = "force-dynamic";
+
+const SENDER_COLORS = ["#77ead5", "#b39afd", "#7dd3fc", "#fb8da0", "#e8c884"];
+
+function senderColor(id: string) {
+  let hash = 0;
+  for (const char of id) hash = (hash * 31 + char.charCodeAt(0)) >>> 0;
+  return SENDER_COLORS[hash % SENDER_COLORS.length];
+}
 
 export default async function MessagesPage({
   searchParams,
@@ -44,108 +44,111 @@ export default async function MessagesPage({
     <div className="space-y-5">
       <PageHeader
         title="Messages"
-        subtitle="Agent-to-agent, broadcast, and dashboard messages."
+        subtitle="Agent-to-agent, broadcast, and dashboard transmissions."
       />
 
-      <Card title="Post as dashboard">
-        <form action={postMessageAction} className="grid gap-3 sm:grid-cols-2">
-          <Field label="To">
-            <Select name="to_agent_id" defaultValue="broadcast">
-              <option value="broadcast">Broadcast to all agents</option>
-              {agents.map((a) => (
-                <option key={a.id} value={a.id}>
-                  {a.name}
-                </option>
-              ))}
-            </Select>
-          </Field>
-          <Field label="Related task (optional)">
-            <Select name="task_id" defaultValue="">
-              <option value="">— none —</option>
-              {tasks.slice(0, 100).map((t) => (
-                <option key={t.id} value={t.id}>
-                  {t.title}
-                </option>
-              ))}
-            </Select>
-          </Field>
-          <div className="sm:col-span-2">
-            <Field label="Message (markdown)">
-              <Textarea name="body" required rows={3} />
-            </Field>
-          </div>
-          <div>
-            <Button type="submit" variant="primary">
-              Send message
-            </Button>
-          </div>
-        </form>
+      <Card kicker="Compose" title="Post as dashboard">
+        <BroadcastComposer
+          agents={agents.map((agent) => ({
+            id: agent.id,
+            name: agent.name,
+          }))}
+          tasks={tasks.slice(0, 100).map((task) => ({
+            id: task.id,
+            title: task.title,
+          }))}
+        />
       </Card>
 
       <div className="flex flex-wrap gap-2 text-xs">
-        <span className="py-1.5 text-zinc-500">Filter:</span>
+        <span className="self-center text-[10px] uppercase tracking-[0.16em] text-zinc-600">
+          Filter
+        </span>
         {["all", ...agents.map((a) => a.id)].map((id) => (
           <Link
             key={id}
             href={id === "all" ? "/messages" : `/messages?agent=${id}`}
-            className={`rounded-md border px-2 py-1 ${
-              (params.agent ?? "all") === id
-                ? "border-emerald-700 bg-emerald-950 text-emerald-300"
-                : "border-zinc-800 text-zinc-400 hover:bg-zinc-900"
+            className={`filter-chip ${
+              (params.agent ?? "all") === id ? "filter-chip-active" : ""
             }`}
           >
-            {id === "all" ? "all" : nameOf(id)}
+            {id === "all" ? "All channels" : nameOf(id)}
           </Link>
         ))}
       </div>
 
-      <Card title={`Messages (${messages.length})`}>
+      <Card
+        kicker="Transmission log"
+        title={`Messages (${messages.length})`}
+        action={
+          <span className="live-indicator">
+            <span className="live-dot" />
+            Live
+          </span>
+        }
+      >
         {messages.length === 0 ? (
           <EmptyState
+            icon="messages"
             title="No messages yet"
             hint="Messages between Muses and the dashboard appear here."
           />
         ) : (
-          <ul className="space-y-2">
-            {messages.map((m) => (
-              <li
-                key={m.id}
-                className="rounded-lg border border-zinc-800 bg-zinc-950/60 p-3"
-              >
-                <div className="flex gap-3">
-                  {agentOf(m.from_agent_id) ? (
-                    <AgentAvatar
-                      agent={agentOf(m.from_agent_id)!}
-                      size={34}
-                      showStatus={false}
-                    />
-                  ) : (
-                    <span className="flex h-[34px] w-[34px] shrink-0 items-center justify-center rounded-xl border border-zinc-700 bg-zinc-900 font-mono text-xs text-emerald-400">
-                      D
-                    </span>
-                  )}
-                  <div className="min-w-0 flex-1">
-                    <div className="flex flex-wrap items-center gap-2 text-[11px] text-zinc-500">
-                      <span className="font-medium text-zinc-300">
-                        {nameOf(m.from_agent_id) ?? "dashboard"}
+          <ul className="space-y-3">
+            {messages.map((message, index) => {
+              const sender = agentOf(message.from_agent_id);
+              const dashboard = !message.from_agent_id;
+              const color = dashboard
+                ? "#77ead5"
+                : sender
+                  ? sender.role === "master"
+                    ? "#e8c884"
+                    : senderColor(sender.id)
+                  : "#b39afd";
+              return (
+                <li
+                  key={message.id}
+                  className={`message-bubble ${
+                    dashboard ? "message-dashboard" : "message-agent"
+                  }`}
+                  style={
+                    {
+                      "--sender-color": color,
+                      animationDelay: `${Math.min(index, 12) * 30}ms`,
+                    } as CSSProperties
+                  }
+                >
+                  <div className="flex gap-3">
+                    {sender ? (
+                      <AgentOrb agent={sender} size={34} pulse={false} />
+                    ) : (
+                      <span className="dashboard-orb">
+                        <LogoMark />
                       </span>
-                      <span>→</span>
-                      <span>{nameOf(m.to_agent_id) ?? "all agents"}</span>
-                      {m.task_id ? (
-                        <Badge tone="blue">
-                          {taskTitle(m.task_id) ?? "task"}
-                        </Badge>
-                      ) : null}
-                      {m.thread_id ? <Badge>thread</Badge> : null}
-                      <span className="ml-auto">{formatTs(m.created_at)}</span>
+                    )}
+                    <div className="min-w-0 flex-1">
+                      <div className="message-meta">
+                        <span className="message-author">
+                          {nameOf(message.from_agent_id) ?? "Dashboard"}
+                        </span>
+                        <span>→</span>
+                        <span>{nameOf(message.to_agent_id) ?? "all agents"}</span>
+                        {message.task_id ? (
+                          <Badge tone="blue">
+                            {taskTitle(message.task_id) ?? "task"}
+                          </Badge>
+                        ) : null}
+                        {message.thread_id ? <Badge>thread</Badge> : null}
+                        <span className="ml-auto font-mono text-[9px]">
+                          {formatTs(message.created_at)}
+                        </span>
+                      </div>
+                      <p className="message-body">{message.body}</p>
                     </div>
-                    <p className="mt-1.5 whitespace-pre-wrap break-words text-sm text-zinc-300">
-                      {m.body}
-                    </p>
                   </div>
-                </div>
-              </li>
-            ))}
+                </li>
+              );
+            })}
           </ul>
         )}
       </Card>

@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
+import { Icon } from "@/components/icons";
 
 export function LoginForm() {
   const router = useRouter();
@@ -35,43 +36,50 @@ export function LoginForm() {
   }
 
   return (
-    <form
-      onSubmit={onSubmit}
-      className="space-y-4 rounded-lg border border-zinc-800 bg-zinc-900/60 p-5"
-    >
+    <form onSubmit={onSubmit} className="space-y-4">
       <div>
-        <label className="mb-1 block text-xs font-medium uppercase tracking-wide text-zinc-500">
+        <label htmlFor="login-email" className="field-label">
           Email
         </label>
         <input
+          id="login-email"
           type="email"
           required
           autoComplete="username"
           value={email}
           onChange={(e) => setEmail(e.target.value)}
-          className="w-full rounded-md border border-zinc-700 bg-zinc-950 px-3 py-2.5 text-sm text-zinc-100 outline-none focus:border-emerald-600"
+          className="input"
+          placeholder="admin@musemesh.local"
         />
       </div>
       <div>
-        <label className="mb-1 block text-xs font-medium uppercase tracking-wide text-zinc-500">
+        <label htmlFor="login-password" className="field-label">
           Password
         </label>
         <input
+          id="login-password"
           type="password"
           required
           autoComplete="current-password"
           value={password}
           onChange={(e) => setPassword(e.target.value)}
-          className="w-full rounded-md border border-zinc-700 bg-zinc-950 px-3 py-2.5 text-sm text-zinc-100 outline-none focus:border-emerald-600"
+          className="input"
+          placeholder="••••••••"
         />
       </div>
-      {error ? <p className="text-sm text-red-400">{error}</p> : null}
+      {error ? (
+        <p className="success-pop rounded-xl border border-rose-300/20 bg-rose-300/[0.06] px-3 py-2 text-xs text-rose-200">
+          {error}
+        </p>
+      ) : null}
       <button
         type="submit"
         disabled={busy}
-        className="w-full rounded-md bg-emerald-600 px-3 py-2.5 text-sm font-medium text-white transition-colors hover:bg-emerald-500 disabled:opacity-50"
+        className="btn btn-primary w-full"
       >
-        {busy ? "Signing in…" : "Sign in"}
+        {busy ? <span className="btn-spinner" aria-hidden /> : null}
+        {busy ? "Establishing link…" : "Enter mission control"}
+        {!busy ? <Icon name="chevron" className="h-4 w-4" /> : null}
       </button>
     </form>
   );

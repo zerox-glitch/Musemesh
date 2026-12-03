@@ -1,9 +1,17 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import "./globals.css";
+import { AuroraBackground } from "@/components/aurora-background";
 
 export const metadata: Metadata = {
-  title: "MuseMesh — Control Room",
+  title: "MuseMesh — Mission Control",
   description: "Private coordination layer for multiple Muse agents.",
+};
+
+export const viewport: Viewport = {
+  width: "device-width",
+  initialScale: 1,
+  viewportFit: "cover",
+  themeColor: "#050607",
 };
 
 export default function RootLayout({
@@ -12,8 +20,11 @@ export default function RootLayout({
   children: React.ReactNode;
 }) {
   return (
-    <html lang="en" className="h-full antialiased" suppressHydrationWarning>
-      <body className="min-h-full flex flex-col bg-zinc-950">{children}</body>
+    <html lang="en" className="h-full antialiased">
+      <body className="min-h-full flex flex-col">
+        <AuroraBackground />
+        {children}
+      </body>
     </html>
   );
 }

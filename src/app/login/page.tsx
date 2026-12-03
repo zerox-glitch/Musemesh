@@ -1,6 +1,7 @@
 import { redirect } from "next/navigation";
 import { getAdminSession, isDevAuthMode } from "@/lib/auth/session";
 import { isSupabaseAuthConfigured } from "@/lib/supabase/server";
+import { LogoMark } from "@/components/icons";
 import { LoginForm } from "./login-form";
 
 export const dynamic = "force-dynamic";
@@ -10,30 +11,32 @@ export default async function LoginPage() {
   if (session) redirect("/");
 
   return (
-    <main className="flex min-h-screen items-center justify-center bg-zinc-950 px-4 py-10">
-      <div className="w-full max-w-sm">
-        <div className="mb-8 text-center">
-          <div className="mx-auto mb-3 flex h-10 w-10 items-center justify-center rounded-md border border-zinc-800 bg-zinc-900 font-mono text-sm text-emerald-400">
-            M
+    <main className="login-shell">
+      <div className="w-full max-w-[410px]">
+        <div className="glass login-card">
+          <div className="login-brand">
+            <span className="brand-mark">
+              <LogoMark />
+            </span>
+            <span className="brand-name">MuseMesh</span>
+            <span className="brand-subtitle">Mission Control</span>
           </div>
-          <h1 className="text-xl font-semibold tracking-tight text-zinc-100">
-            MuseMesh
-          </h1>
-          <p className="mt-1 text-sm text-zinc-500">
-            Private control room. Admin sign-in only.
+          <p className="login-copy">
+            Private mission control for your agent constellation. Admin sign-in
+            only.
           </p>
+          <LoginForm />
         </div>
-        <LoginForm />
+
         {!isSupabaseAuthConfigured() && !isDevAuthMode() ? (
-          <p className="mt-4 rounded-md border border-red-900/50 bg-red-950/30 px-3 py-2 text-center text-xs text-red-300">
+          <p className="mt-4 rounded-2xl border border-rose-300/20 bg-rose-300/[0.06] px-4 py-3 text-center text-xs leading-5 text-rose-200">
             Server not configured. Set the Supabase environment variables in
             Vercel and redeploy.
           </p>
         ) : null}
         {isDevAuthMode() ? (
-          <p className="mt-4 rounded-md border border-amber-900/50 bg-amber-950/30 px-3 py-2 text-center text-xs text-amber-300">
-            Local dev mode (no Supabase configured). Default:
-            admin@musemesh.local / musemesh-dev
+          <p className="mt-4 rounded-2xl border border-amber-200/15 bg-amber-200/[0.05] px-4 py-3 text-center text-xs leading-5 text-amber-100/80">
+            Local dev mode · admin@musemesh.local / musemesh-dev
           </p>
         ) : null}
       </div>

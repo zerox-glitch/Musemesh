@@ -6,6 +6,7 @@ import {
   type PostMessageState,
 } from "@/app/(dashboard)/actions";
 import { Button, inputClass } from "@/components/ui";
+import { Icon } from "@/components/icons";
 
 const INITIAL_STATE: PostMessageState = { ok: false, message: "" };
 
@@ -16,8 +17,10 @@ const INITIAL_STATE: PostMessageState = { ok: false, message: "" };
  */
 export function BroadcastComposer({
   agents,
+  tasks,
 }: {
   agents: { id: string; name: string }[];
+  tasks?: { id: string; title: string }[];
 }) {
   const [state, formAction, pending] = useActionState(
     postMessageStateAction,
@@ -64,6 +67,21 @@ export function BroadcastComposer({
               ? `${agents.length} inboxes · ${agents.length} doorbells`
               : "Direct message · one doorbell"}
           </p>
+          {tasks ? (
+            <div className="mt-3">
+              <label htmlFor="hq-task" className="field-label">
+                Related task (optional)
+              </label>
+              <select id="hq-task" name="task_id" className={inputClass} defaultValue="">
+                <option value="">— none —</option>
+                {tasks.map((task) => (
+                  <option key={task.id} value={task.id}>
+                    {task.title}
+                  </option>
+                ))}
+              </select>
+            </div>
+          ) : null}
         </div>
 
         <div>
@@ -88,6 +106,7 @@ export function BroadcastComposer({
 
       <div className="mt-3 flex flex-wrap items-center gap-3">
         <Button type="submit" variant="primary" disabled={pending}>
+          {pending ? <span className="btn-spinner" aria-hidden /> : null}
           {pending
             ? "Transmitting…"
             : recipient === "broadcast"
@@ -102,10 +121,11 @@ export function BroadcastComposer({
         {state.message ? (
           <span
             role="status"
-            className={`text-xs ${
-              state.ok ? "text-emerald-400" : "text-red-400"
+            className={`success-pop inline-flex items-center gap-1.5 text-xs ${
+              state.ok ? "text-teal-300" : "text-rose-300"
             }`}
           >
+            {state.ok ? <Icon name="check" className="h-3.5 w-3.5" /> : null}
             {state.message}
           </span>
         ) : null}

@@ -13,7 +13,8 @@ import {
   formatTs,
 } from "@/components/ui";
 import { ensureSeed, getDB } from "@/lib/db";
-import { AgentAvatar } from "@/components/agent-avatar";
+import { AgentOrb } from "@/components/agent-orb";
+import { Icon } from "@/components/icons";
 import {
   CopyButton,
   GenerateKeyButton,
@@ -40,7 +41,7 @@ export default async function AgentsPage() {
         subtitle="One agent per Muse account. One key per agent. Keys are shown once and stored only as SHA-256 hashes."
       />
 
-      <Card title="Add agent">
+      <Card kicker="Provision" title="Add agent">
         <form action={createAgentAction} className="grid gap-3 sm:grid-cols-2">
           <Field label="Name">
             <Input name="name" required placeholder="Research Muse" />
@@ -59,6 +60,7 @@ export default async function AgentsPage() {
           </Field>
           <div className="sm:col-span-2">
             <Button type="submit" variant="primary">
+              <Icon name="plus" className="h-4 w-4" />
               Create agent
             </Button>
           </div>
@@ -66,56 +68,77 @@ export default async function AgentsPage() {
       </Card>
 
       {agents.length === 0 ? (
-        <EmptyState title="No agents yet" hint="Create the master Muse first." />
+        <EmptyState
+          icon="agents"
+          title="No agents yet"
+          hint="Create the master Muse first."
+        />
       ) : (
-        <div className="space-y-4">
+        <div className="stagger grid gap-4 xl:grid-cols-2">
           {agents.map((agent) => {
-            const agentKeys = keys.filter((k) => k.agent_id === agent.id);
+            const agentKeys = keys.filter((key) => key.agent_id === agent.id);
             const wakeUrl = `${baseUrl}/api/wake/${agent.wake_channel_id}`;
             return (
               <Card
                 key={agent.id}
+                className="agent-key-card"
                 title={
-                  <span className="flex items-center gap-2">
-                    <AgentAvatar agent={agent} size={26} showStatus={false} />
-                    <StatusDot status={agent.status} />
-                    {agent.name}
+                  <span className="flex min-w-0 items-center gap-3">
+                    <AgentOrb agent={agent} size={34} />
+                    <span className="min-w-0">
+                      <span className="flex items-center gap-2">
+                        <StatusDot status={agent.status} />
+                        <span className="truncate normal-case tracking-normal text-zinc-100">
+                          {agent.name}
+                        </span>
+                      </span>
+                      <span className="mt-0.5 block truncate text-[10px] font-normal normal-case tracking-normal text-zinc-500">
+                        {agent.specialty || "No specialty set"}
+                      </span>
+                    </span>
                   </span>
                 }
                 action={
-                  <Badge tone={agent.role === "master" ? "violet" : "zinc"}>
+                  <Badge tone={agent.role === "master" ? "gold" : "violet"} dot>
                     {agent.role}
                   </Badge>
                 }
               >
                 <div className="space-y-4">
-                  <div className="flex items-center gap-3 rounded-lg border border-zinc-800 bg-zinc-950/60 p-3">
-                    <AgentAvatar agent={agent} size={56} />
+                  <div className="flex items-center gap-4">
+                    <AgentOrb agent={agent} size={68} />
                     <div className="min-w-0">
-                      <p className="truncate text-sm font-medium text-zinc-100">
+                      <p className="text-sm font-semibold text-zinc-100">
                         {agent.name}
                       </p>
-                      <p className="truncate text-xs text-zinc-500">
+                      <p className="mt-1 text-xs leading-5 text-zinc-500">
                         {agent.specialty || "No specialty set"}
                       </p>
-                      <p className="mt-0.5 text-[11px] text-zinc-600">
+                      <p className="mt-1.5 font-mono text-[9px] uppercase tracking-wider text-zinc-600">
                         {agent.status} · seen {formatTs(agent.last_seen_at)}
                       </p>
                     </div>
                   </div>
-                  <div className="grid gap-2 text-xs text-zinc-500 sm:grid-cols-2">
-                    <span>specialty: {agent.specialty || "—"}</span>
-                    <span>status: {agent.status}</span>
-                    <span>last seen: {formatTs(agent.last_seen_at)}</span>
-                    <span>plan: {agent.plan_note || "—"}</span>
+
+                  <div className="grid gap-2 text-[11px] text-zinc-500 sm:grid-cols-2">
+                    <span className="inset-panel px-3 py-2">
+                      status: <span className="text-zinc-300">{agent.status}</span>
+                    </span>
+                    <span className="inset-panel px-3 py-2">
+                      last seen: <span className="text-zinc-300">{formatTs(agent.last_seen_at)}</span>
+                    </span>
+                    <span className="inset-panel px-3 py-2 sm:col-span-2">
+                      plan: <span className="text-zinc-300">{agent.plan_note || "—"}</span>
+                    </span>
                   </div>
 
-                  <div className="rounded-md border border-zinc-800 bg-zinc-950 p-3">
-                    <div className="text-[11px] uppercase tracking-wider text-zinc-500">
-                      Doorbell URL (public, content-free)
+                  <div className="inset-panel p-3">
+                    <div className="flex items-center gap-2 text-[9px] font-semibold uppercase tracking-[0.17em] text-zinc-500">
+                      <Icon name="link" className="h-3.5 w-3.5" />
+                      Doorbell URL · public, content-free
                     </div>
-                    <div className="mt-1 flex items-center gap-2">
-                      <code className="min-w-0 flex-1 break-all font-mono text-[11px] text-zinc-300">
+                    <div className="mt-2 flex flex-wrap items-center gap-2">
+                      <code className="min-w-0 flex-1 break-all font-mono text-[10px] leading-5 text-teal-200/80">
                         {wakeUrl}
                       </code>
                       <CopyButton value={wakeUrl} />
@@ -123,8 +146,8 @@ export default async function AgentsPage() {
                     </div>
                   </div>
 
-                  <details className="rounded-md border border-zinc-800 bg-zinc-950/50 p-3">
-                    <summary className="cursor-pointer text-xs text-zinc-400 hover:text-zinc-200">
+                  <details className="inset-panel p-3">
+                    <summary className="cursor-pointer text-xs text-zinc-400 transition-colors hover:text-zinc-200">
                       Edit agent
                     </summary>
                     <form
@@ -157,8 +180,8 @@ export default async function AgentsPage() {
                   </details>
 
                   <div>
-                    <div className="mb-2 flex items-center justify-between">
-                      <span className="text-[11px] uppercase tracking-wider text-zinc-500">
+                    <div className="mb-2 flex items-center justify-between gap-2">
+                      <span className="section-label">
                         API keys ({agentKeys.length})
                       </span>
                       <GenerateKeyButton agentId={agent.id} />
@@ -172,17 +195,20 @@ export default async function AgentsPage() {
                         {agentKeys.map((key) => (
                           <li
                             key={key.id}
-                            className="flex flex-wrap items-center gap-2 rounded-md border border-zinc-800 bg-zinc-950 p-2"
+                            className="inset-panel flex flex-wrap items-center gap-2 p-2.5"
                           >
-                            <code className="font-mono text-xs text-zinc-300">
+                            <Icon name="key" className="h-3.5 w-3.5 text-zinc-600" />
+                            <code className="font-mono text-[11px] text-zinc-300">
                               {key.key_prefix}
                             </code>
                             {key.revoked_at ? (
                               <Badge tone="red">revoked</Badge>
                             ) : (
-                              <Badge tone="green">active</Badge>
+                              <Badge tone="green" dot>
+                                active
+                              </Badge>
                             )}
-                            <span className="text-[11px] text-zinc-600">
+                            <span className="text-[10px] text-zinc-600">
                               {key.scopes.length} scopes · used {formatTs(key.last_used_at)}
                             </span>
                             {!key.revoked_at ? (
