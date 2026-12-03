@@ -1,6 +1,7 @@
 import { ensureSeed, getDB } from "@/lib/db";
 import { runMaintenance } from "@/lib/services";
 import { AgentAvatar } from "@/components/agent-avatar";
+import { BroadcastComposer } from "@/components/hq/broadcast-composer";
 import { CountUp } from "@/components/hq/count-up";
 import { LiveClock } from "@/components/hq/live-clock";
 import { MeshBackground } from "@/components/hq/mesh-background";
@@ -160,6 +161,51 @@ export default async function OverviewPage() {
           </div>
         ))}
       </div>
+
+      {/* ------------------------- COMMAND BROADCAST ------------------------- */}
+      <section className="relative overflow-hidden rounded-xl border border-emerald-900/40 bg-gradient-to-br from-emerald-950/25 via-zinc-900/60 to-zinc-950 p-4 md:p-5">
+        <div className="hq-grid-bg absolute inset-0 opacity-25" />
+        <div className="pointer-events-none absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-emerald-400/60 to-transparent" />
+        <div className="relative flex flex-wrap items-center justify-between gap-3">
+          <div className="flex items-center gap-3">
+            <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-emerald-800/60 bg-emerald-950/40 text-emerald-300 shadow-[0_0_20px_-6px_rgba(52,211,153,0.5)]">
+              <svg
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="1.7"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                className="h-4 w-4"
+                aria-hidden
+              >
+                <path d="M22 2 11 13" />
+                <path d="M22 2 15 22l-4-9-9-4Z" />
+              </svg>
+            </span>
+            <div>
+              <h2 className="text-sm font-semibold text-zinc-100">
+                Command broadcast
+              </h2>
+              <p className="text-xs text-zinc-500">
+                Message the entire crew from the main deck — or pick one agent.
+              </p>
+            </div>
+          </div>
+          <span className="inline-flex items-center gap-1.5 font-mono text-[9px] uppercase tracking-[0.25em] text-emerald-400">
+            <span className="hq-live-dot h-1 w-1 rounded-full bg-emerald-400" />
+            Dashboard uplink
+          </span>
+        </div>
+        <div className="relative">
+          <BroadcastComposer
+            agents={agents.map((agent) => ({
+              id: agent.id,
+              name: agent.name,
+            }))}
+          />
+        </div>
+      </section>
 
       {/* ------------------------- AGENT STATIONS ------------------------- */}
       <Card
